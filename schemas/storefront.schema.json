@@ -1458,6 +1458,34 @@
           "title": "Id",
           "type": "integer"
         },
+        "in_stock_since": {
+          "anyOf": [
+            {
+              "format": "date-time",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "UTC time since which the product has been back in stock, the pair of out_of_stock_since. Set only when the product returns to stock after a period without stock of at least 14 days; shorter gaps are stock jitter in supplier feeds and do not change it. The storefront shows a 'back in stock' badge from it. Exported to the own storefront only. null — the product is out of stock, has not returned or the date is unknown; consumers must not invent one (since 1.36.0)",
+          "title": "In Stock Since"
+        },
+        "listed_at": {
+          "anyOf": [
+            {
+              "format": "date-time",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "UTC time when the Golden Record first became public on the storefront. The storefront shows a 'new' badge from it. Exported to the own storefront only. Not backfilled: null for products published before 1.36.0 or when the date is unknown; consumers must not invent one (since 1.36.0)",
+          "title": "Listed At"
+        },
         "merged_ids": {
           "description": "IDs of duplicate products merged into this one; storefront answers their id URLs with 301 to this product. Slugs of merged duplicates are added to previous_slugs (since 1.16.0)",
           "items": {
@@ -2175,5 +2203,5 @@
     }
   },
   "title": "pim-contracts storefront records",
-  "x-pim-contracts-version": "1.35.0"
+  "x-pim-contracts-version": "1.36.0"
 }

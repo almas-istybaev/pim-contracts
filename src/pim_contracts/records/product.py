@@ -523,6 +523,24 @@ class MasterProductRecord(BaseModel):
             "consumers must not invent one (since 1.35.0)"
         ),
     )
+    in_stock_since: datetime | None = Field(
+        default=None,
+        description=(
+            "UTC time since which the product has been back in stock, the pair of out_of_stock_since. Set only "
+            "when the product returns to stock after a period without stock of at least 14 days; shorter gaps "
+            "are stock jitter in supplier feeds and do not change it. The storefront shows a 'back in stock' "
+            "badge from it. Exported to the own storefront only. null — the product is out of stock, has not "
+            "returned or the date is unknown; consumers must not invent one (since 1.36.0)"
+        ),
+    )
+    listed_at: datetime | None = Field(
+        default=None,
+        description=(
+            "UTC time when the Golden Record first became public on the storefront. The storefront shows a "
+            "'new' badge from it. Exported to the own storefront only. Not backfilled: null for products "
+            "published before 1.36.0 or when the date is unknown; consumers must not invent one (since 1.36.0)"
+        ),
+    )
 
 
 class MasterCategoryFaqItem(BaseModel):

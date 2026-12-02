@@ -39,7 +39,7 @@ def test_product_optional_fields_default_to_none():
         "mpn", "gpc_id", "brand", "shipping_weight", "shipping_length",
         "shipping_width", "shipping_height", "category", "description",
         "cost_price", "category_slug", "price_updated_at", "content_updated_at",
-        "out_of_stock_since",
+        "out_of_stock_since", "in_stock_since", "listed_at",
     ):
         assert getattr(rec, field) is None, field
 
@@ -81,6 +81,29 @@ def test_product_out_of_stock_since_roundtrip():
     assert rec.out_of_stock_since is not None
     assert rec.out_of_stock_since.utcoffset() is not None
     assert rec.model_dump(mode="json")["out_of_stock_since"].startswith("2026-10-20T04:15:00")
+    assert MasterProductRecord.model_validate_json(rec.model_dump_json()) == rec
+
+
+def test_product_in_stock_since_and_listed_at_absent_in_1_35_0_payload():
+    """Payload формата 1.35.0 (без in_stock_since и listed_at) остаётся валидным."""
+    old = MasterProductRecord.model_validate({"id": 8, "name": "Смеситель", "price": 1.0, "stock": "в наличии"})
+    assert old.in_stock_since is None
+    assert old.listed_at is None
+    dumped = old.model_dump(mode="json")
+    assert dumped["in_stock_since"] is None
+    assert dumped["listed_at"] is None
+
+
+def test_product_in_stock_since_and_listed_at_roundtrip():
+    rec = MasterProductRecord.model_validate(
+        {"id": 8, "name": "Смеситель", "price": 1.0, "stock": "в наличии", "stock_quantity": 3.0,
+         "in_stock_since": "2026-11-30T06:00:00Z", "listed_at": "2026-11-20T09:30:00Z"}
+    )
+    assert rec.in_stock_since is not None and rec.in_stock_since.utcoffset() is not None
+    assert rec.listed_at is not None and rec.listed_at.utcoffset() is not None
+    dumped = rec.model_dump(mode="json")
+    assert dumped["in_stock_since"].startswith("2026-11-30T06:00:00")
+    assert dumped["listed_at"].startswith("2026-11-20T09:30:00")
     assert MasterProductRecord.model_validate_json(rec.model_dump_json()) == rec
 
 

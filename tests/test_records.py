@@ -792,3 +792,66 @@ def test_category_kit_categories_optional_since_1_31() -> None:
 def test_category_sort_order_optional_since_1_32() -> None:
     assert MasterCategoryRecord.model_validate({"id": 1, "name": "Душевые"}).sort_order is None
     assert MasterCategoryRecord.model_validate({"id": 1, "name": "Душевые", "sort_order": 10}).sort_order == 10
+
+
+# --- search_keywords (1.37.0) ---
+
+OLD_PRODUCT_1_36_0 = (
+    '{"id": 9, "name": "Душевой бокс 90x90", "price": 1.0, "stock": "в наличии",'
+    ' "translations": {"kk": {"name": "Душ кабинасы 90x90", "status": "machine"}}}'
+)
+
+
+def test_search_keywords_absent_in_1_36_0_payload() -> None:
+    """JSON формата 1.36.0 без search_keywords валиден, поле — None у товара, перевода и категории."""
+    rec = MasterProductRecord.model_validate_json(OLD_PRODUCT_1_36_0)
+    assert rec.search_keywords is None
+    assert rec.translations["kk"].search_keywords is None
+    dumped = rec.model_dump(mode="json")
+    assert dumped["search_keywords"] is None
+    assert dumped["translations"]["kk"]["search_keywords"] is None
+
+    cat = MasterCategoryRecord.model_validate_json('{"id": 1, "name": "Душевые кабины"}')
+    assert cat.search_keywords is None
+    assert cat.model_dump(mode="json")["search_keywords"] is None
+
+
+def test_search_keywords_roundtrip() -> None:
+    rec = MasterProductRecord.model_validate(
+        {
+            "id": 9, "name": "Душевой бокс 90x90", "price": 1.0, "stock": "в наличии",
+            "search_keywords": ["душевой бокс 90x90", "душевая кабина с поддоном 90 на 90"],
+            "translations": {
+                "kk": {"status": "machine", "search_keywords": ["душ кабинасы 90x90"]},
+            },
+        }
+    )
+    assert rec.search_keywords == ["душевой бокс 90x90", "душевая кабина с поддоном 90 на 90"]
+    assert rec.translations["kk"].search_keywords == ["душ кабинасы 90x90"]
+    dumped = rec.model_dump(mode="json")
+    assert dumped["search_keywords"] == rec.search_keywords
+    assert dumped["translations"]["kk"]["search_keywords"] == ["душ кабинасы 90x90"]
+    assert MasterProductRecord.model_validate_json(rec.model_dump_json()) == rec
+
+    cat = MasterCategoryRecord.model_validate(
+        {"id": 1, "name": "Душевые кабины", "search_keywords": ["душевой бокс", "кабина для душа"]}
+    )
+    assert cat.search_keywords == ["душевой бокс", "кабина для душа"]
+    assert cat.model_dump(mode="json")["search_keywords"] == ["душевой бокс", "кабина для душа"]
+    assert MasterCategoryRecord.model_validate_json(cat.model_dump_json()) == cat
+
+
+def test_search_keywords_empty_list_kept() -> None:
+    """Пустой список и null различаются: null — «не готово»."""
+    rec = MasterProductRecord.model_validate(
+        {"id": 9, "name": "Бокс", "price": 1.0, "stock": "в наличии", "search_keywords": []}
+    )
+    assert rec.search_keywords == []
+    assert rec.model_dump(mode="json")["search_keywords"] == []
+
+
+def test_search_keywords_rejects_non_list() -> None:
+    with pytest.raises(ValidationError):
+        MasterProductRecord.model_validate(
+            {"id": 9, "name": "Бокс", "price": 1.0, "stock": "в наличии", "search_keywords": "душевой бокс"}
+        )

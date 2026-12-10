@@ -1874,6 +1874,19 @@
           "title": "Questions",
           "type": "array"
         },
+        "rating_value": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Average rating of approved reviews, 1.0-5.0 with one decimal (ratingValue in AggregateRating JSON-LD). null — the product has no approved reviews (since 1.41.0)",
+          "title": "Rating Value"
+        },
         "related": {
           "description": "Linked products: manual links first in the order the manager set them, then generated ones by score descending (since 1.21.0); the linked product may be absent from the export (out of stock, not public) (since 1.8.0)",
           "items": {
@@ -1881,6 +1894,13 @@
           },
           "title": "Related",
           "type": "array"
+        },
+        "review_count": {
+          "default": 0,
+          "description": "Number of approved reviews, 0 when none (reviewCount in AggregateRating) (since 1.41.0)",
+          "minimum": 0,
+          "title": "Review Count",
+          "type": "integer"
         },
         "search_keywords": {
           "anyOf": [
@@ -2250,6 +2270,134 @@
       "title": "MasterProductTranslation",
       "type": "object"
     },
+    "MasterReviewRecord": {
+      "description": "One approved customer review of a product (since 1.41.0). Unapproved reviews are never exported.",
+      "properties": {
+        "author_name": {
+          "description": "Customer first name only, no surname, phone or order data",
+          "maxLength": 40,
+          "minLength": 1,
+          "title": "Author Name",
+          "type": "string"
+        },
+        "cons": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Disadvantages; null — the customer left it empty",
+          "title": "Cons"
+        },
+        "created_at": {
+          "description": "UTC moment the customer submitted the review",
+          "format": "date-time",
+          "title": "Created At",
+          "type": "string"
+        },
+        "id": {
+          "description": "Review id in PIM",
+          "title": "Id",
+          "type": "integer"
+        },
+        "lang": {
+          "anyOf": [
+            {
+              "enum": [
+                "ru",
+                "kk"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "ru | kk; null — not detected",
+          "title": "Lang"
+        },
+        "product_id": {
+          "description": "MasterProductRecord.id the review belongs to",
+          "title": "Product Id",
+          "type": "integer"
+        },
+        "pros": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Advantages; null — the customer left it empty",
+          "title": "Pros"
+        },
+        "published_at": {
+          "description": "UTC moment of approval by the content manager (datePublished in Review JSON-LD)",
+          "format": "date-time",
+          "title": "Published At",
+          "type": "string"
+        },
+        "rating": {
+          "description": "Stars, 1-5",
+          "maximum": 5,
+          "minimum": 1,
+          "title": "Rating",
+          "type": "integer"
+        },
+        "reply_at": {
+          "anyOf": [
+            {
+              "format": "date-time",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "UTC moment of the store reply; null — no reply",
+          "title": "Reply At"
+        },
+        "reply_text": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Store reply; null — no reply yet",
+          "title": "Reply Text"
+        },
+        "text": {
+          "description": "Review text as the customer wrote it, up to 2000 characters",
+          "maxLength": 2000,
+          "title": "Text",
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "product_id",
+        "rating",
+        "author_name",
+        "text",
+        "created_at",
+        "published_at"
+      ],
+      "title": "MasterReviewRecord",
+      "type": "object"
+    },
     "MasterVariantAxis": {
       "description": "One axis the members of a variant group differ by, e.g. size or side (since 1.27.0).",
       "properties": {
@@ -2528,5 +2676,5 @@
     }
   },
   "title": "pim-contracts storefront records",
-  "x-pim-contracts-version": "1.40.0"
+  "x-pim-contracts-version": "1.41.0"
 }

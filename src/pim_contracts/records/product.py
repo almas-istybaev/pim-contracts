@@ -560,6 +560,18 @@ class MasterProductRecord(BaseModel):
             "null — not ready, the storefront builds phrases from facts itself (since 1.37.0)"
         ),
     )
+    rating_value: float | None = Field(
+        default=None,
+        description=(
+            "Average rating of approved reviews, 1.0-5.0 with one decimal (ratingValue in AggregateRating "
+            "JSON-LD). null — the product has no approved reviews (since 1.41.0)"
+        ),
+    )
+    review_count: int = Field(
+        default=0,
+        ge=0,
+        description="Number of approved reviews, 0 when none (reviewCount in AggregateRating) (since 1.41.0)",
+    )
 
 
 class MasterCategoryFaqItem(BaseModel):

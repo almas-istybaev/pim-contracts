@@ -23,6 +23,10 @@ pip install "git+ssh://git@github.com/almas-istybaev/pim-contracts.git@v1.15.0"
 
 История 1.5–1.11 — в сообщениях тегов (`git tag -n1`).
 
+### 1.39.0
+Новая сущность — статья раздела «Гид покупателя» (`santeh24.kz/guide`), существующие схемы не тронуты:
+- `MasterArticleRecord` (+ `ArticleStatus` = `draft` | `published`): `id`, `slug` (генерирует PIM), `status`, `title`, `meta_title?`, `meta_description?`, `lead` (ответ первым абзацем), `body_md` (Markdown), `cover_image_url?`, `cover_alt?`, `category_ids`, `product_ids`, `published_at?`, `updated_at`; казахские `title_kk`, `meta_title_kk`, `meta_description_kk`, `lead_kk`, `body_md_kk` — `null`, пока не переведено. Витрина выводит только `published`. Входит в `schemas/storefront.schema.json`.
+
 ### 1.38.0
 Уровень готового комплекта (переключатель «Эконом / Стандарт / Комфорт» на витрине) — опциональное поле, payload 1.37.0 валиден:
 - `MasterBundleSetRecord.tier: BundleSetTier | None` (в конце) — `economy` (Эконом), `standard` (Стандарт), `comfort` (Комфорт); одно значение на набор, ставит контент-менеджер. `null` — набор вне переключателя. Внутри уровня витрина сортирует по цене. Новые значения — minor; витрина пропускает набор с неизвестным уровнем. `BundleSetTier` экспортируется из `pim_contracts`.

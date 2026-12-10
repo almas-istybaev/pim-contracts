@@ -576,6 +576,23 @@
           "title": "Product Ids",
           "type": "array"
         },
+        "room_theme": {
+          "anyOf": [
+            {
+              "enum": [
+                "light",
+                "dark"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Look of the set room scheme (since 1.42.0), set by the content manager; null — light",
+          "title": "Room Theme"
+        },
         "scenarios": {
           "description": "What the set solves, set by the content manager, no repeats (since 1.29.0); empty — the set is shown under no scenario filter",
           "items": {
@@ -1902,6 +1919,18 @@
           "title": "Review Count",
           "type": "integer"
         },
+        "room": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/MasterProductRoom"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Data for the set room scheme (since 1.42.0); null — the product is not drawn in the room (it stays in the set list). Sizes inside are for drawing scale only, never characteristics"
+        },
         "search_keywords": {
           "anyOf": [
             {
@@ -2175,6 +2204,166 @@
         "relation_type"
       ],
       "title": "MasterProductRelation",
+      "type": "object"
+    },
+    "MasterProductRoom": {
+      "description": "Data of a product for the set room scheme (2.5D drawing of a ready-made set, since 1.42.0).\n\nThe sizes exist ONLY to scale the drawing. They are not product characteristics: the storefront must\nnever print them (characteristics, texts, JSON-LD, feeds, llms catalog), and every size listed in\n`typical` is a typical value chosen by the owner, not a fact about this product.",
+      "properties": {
+        "cutout": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Absolute CDN URL of a WebP photo with transparency, already cropped to the item (top crop baked in); null — no cutout, the product is not drawn",
+          "title": "Cutout"
+        },
+        "cutout_height": {
+          "anyOf": [
+            {
+              "minimum": 1,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Cutout height in px",
+          "title": "Cutout Height"
+        },
+        "cutout_width": {
+          "anyOf": [
+            {
+              "minimum": 1,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Cutout width in px",
+          "title": "Cutout Width"
+        },
+        "depth_cm": {
+          "anyOf": [
+            {
+              "exclusiveMinimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Depth from the wall (bath: width), cm. For drawing scale only, not a characteristic; same rules as width_cm",
+          "title": "Depth Cm"
+        },
+        "finish": {
+          "anyOf": [
+            {
+              "enum": [
+                "chrome",
+                "black",
+                "gold"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Metal colour (glass, profile and mixer shapes are drawn as vectors); null — none",
+          "title": "Finish"
+        },
+        "height_cm": {
+          "anyOf": [
+            {
+              "exclusiveMinimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Height, cm. For drawing scale only, not a characteristic; same rules as width_cm",
+          "title": "Height Cm"
+        },
+        "kind": {
+          "anyOf": [
+            {
+              "enum": [
+                "counter",
+                "vessel",
+                "builtin",
+                "freestanding"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Sub-kind: sink — counter | vessel; bath — builtin | freestanding; null for other roles",
+          "title": "Kind"
+        },
+        "role": {
+          "description": "What the product is in the room scheme",
+          "enum": [
+            "furniture",
+            "sink",
+            "mixer",
+            "mirror",
+            "mirror_cabinet",
+            "toilet",
+            "bath",
+            "shower",
+            "bath_mixer",
+            "enclosure"
+          ],
+          "title": "Role",
+          "type": "string"
+        },
+        "typical": {
+          "description": "Which of width_cm/height_cm/depth_cm are typical values, not taken from the product's own characteristics. FOR SCALE ONLY: a consumer must never show such a size to the buyer (characteristics, text, JSON-LD, feeds, llms catalog)",
+          "items": {
+            "enum": [
+              "width",
+              "height",
+              "depth"
+            ],
+            "type": "string"
+          },
+          "title": "Typical",
+          "type": "array"
+        },
+        "width_cm": {
+          "anyOf": [
+            {
+              "exclusiveMinimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Front-view width along the wall (bath: length), cm. For drawing scale only, not a characteristic; never show it to the buyer when listed in `typical`. null — the storefront takes the photo proportions",
+          "title": "Width Cm"
+        }
+      },
+      "required": [
+        "role"
+      ],
+      "title": "MasterProductRoom",
       "type": "object"
     },
     "MasterProductTranslation": {
@@ -2676,5 +2865,5 @@
     }
   },
   "title": "pim-contracts storefront records",
-  "x-pim-contracts-version": "1.41.0"
+  "x-pim-contracts-version": "1.42.0"
 }

@@ -198,3 +198,7 @@ class MasterBundleSetRecord(BaseModel):
             "(since 1.40.0); null — none"
         ),
     )
+    room_theme: Literal["light", "dark"] | None = Field(
+        default=None,
+        description="Look of the set room scheme (since 1.42.0), set by the content manager; null — light",
+    )

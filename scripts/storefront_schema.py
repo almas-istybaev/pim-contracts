@@ -18,7 +18,9 @@ from pim_contracts import (
     MasterBundleSetRecord,
     MasterCategoryRecord,
     MasterProductRecord,
+    MasterReviewFeedPage,
     MasterReviewRecord,
+    ReviewRejectReason,
     SearchResponse,
 )
 
@@ -38,6 +40,8 @@ def render() -> str:
             (MasterBrandPageRecord, "serialization"),
             (MasterArticleRecord, "serialization"),
             (MasterReviewRecord, "serialization"),
+            (MasterReviewFeedPage, "serialization"),
+            (ReviewRejectReason, "serialization"),
         ],
         title="pim-contracts storefront records",
     )

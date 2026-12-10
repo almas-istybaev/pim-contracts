@@ -49,7 +49,15 @@ from pim_contracts.records.product import (
     RoomRole,
     TranslationStatus,
 )
-from pim_contracts.records.review import MasterReviewRecord, ReviewLang
+from pim_contracts.records.review import (
+    MasterReviewFeedItem,
+    MasterReviewFeedPage,
+    MasterReviewFeedSummary,
+    MasterReviewRecord,
+    ReviewLang,
+    ReviewRejectCode,
+    ReviewRejectReason,
+)
 from pim_contracts.records.search import (
     SearchHit,
     SearchMatch,
@@ -96,6 +104,9 @@ __all__ = [
     "MasterProductRelation",
     "MasterProductRoom",
     "MasterProductTranslation",
+    "MasterReviewFeedItem",
+    "MasterReviewFeedPage",
+    "MasterReviewFeedSummary",
     "MasterReviewRecord",
     "MasterVariantAxis",
     "MasterVariantGroup",
@@ -105,6 +116,8 @@ __all__ = [
     "ProductVideo",
     "RelationType",
     "ReviewLang",
+    "ReviewRejectCode",
+    "ReviewRejectReason",
     "RoomDimension",
     "RoomFinish",
     "RoomKind",

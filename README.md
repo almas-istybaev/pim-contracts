@@ -23,6 +23,14 @@ pip install "git+ssh://git@github.com/almas-istybaev/pim-contracts.git@v1.15.0"
 
 История 1.5–1.11 — в сообщениях тегов (`git tag -n1`).
 
+### 1.43.0
+Лента отзывов по магазину, причина отказа при отправке отзыва, автор и рубрика статьи (RFC santeh24.kz 003 и 004); `MasterReviewRecord` не менялся, payload 1.42.0 валиден:
+- `MasterReviewFeedItem` (наследует `MasterReviewRecord`) + `product_name: str`, `product_slug: str | None`, `product_photo_url: str | None`.
+- `MasterReviewFeedPage`: `items: list[MasterReviewFeedItem]`, `total`, `page` (с 1), `per_page`, `summary: MasterReviewFeedSummary` (`review_count: int`, `rating_value: float | None` — средняя оценка по всем опубликованным, `null` — отзывов нет).
+- `ReviewRejectReason` — тело 422 при отправке отзыва: `field: str | None` (`null` — отказ на всю отправку), `code: ReviewRejectCode` = `text_empty` | `text_too_short` | `text_too_long` | `rating_out_of_range` | `content_not_allowed` | `link_invalid`. Новые коды — minor; витрина неизвестный код трактует как общий отказ.
+- `MasterArticleRecord` (в конце, все `str | None = None`): `author_name`, `author_role`, `author_role_kk`, `rubric`, `rubric_kk`, `rubric_slug` (генерирует PIM). Одна рубрика на статью; страницы автора нет.
+- Новые схемы входят в `schemas/storefront.schema.json`.
+
 ### 1.42.0
 Комната-схема готового комплекта; все новые поля опциональные, payload 1.41.0 остаётся валидным:
 - Новая сущность `MasterProductRoom`: `role` (`furniture`|`sink`|`mixer`|`mirror`|`mirror_cabinet`|`toilet`|`bath`|`shower`|`bath_mixer`|`enclosure`), `kind?` (`counter`|`vessel`|`builtin`|`freestanding`), `cutout?` (URL WebP с альфой), `cutout_width?`/`cutout_height?` (px), `width_cm?`/`height_cm?`/`depth_cm?`, `typical: list[width|height|depth] = []`, `finish?` (`chrome`|`black`|`gold`). Размеры — ТОЛЬКО для масштаба схемы, не характеристики; размеры из `typical` нельзя показывать покупателю (характеристики, текст, JSON-LD, фиды, llms-каталог).

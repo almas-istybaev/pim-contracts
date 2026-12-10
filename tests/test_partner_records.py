@@ -10,7 +10,7 @@ from pim_contracts import (
     PartnerProductRecord,
 )
 
-# Retail and storefront-only fields; variant_group (1.27.0) and brand_slug (1.28.0), size_label (1.29.0), questions (1.31.0), content_updated_at (1.33.0), out_of_stock_since (1.35.0), in_stock_since and listed_at (1.36.0), search_keywords (1.37.0), rating_value and review_count (1.41.0), room (1.42.0) are not part of the Partner API.
+# Retail and storefront-only fields; variant_group (1.27.0) and brand_slug (1.28.0), size_label (1.29.0), questions (1.31.0), content_updated_at (1.33.0), out_of_stock_since (1.35.0), in_stock_since and listed_at (1.36.0), search_keywords (1.37.0), rating_value and review_count (1.41.0), room (1.42.0), author_*/rubric* of articles (1.43.0) are not part of the Partner API.
 RETAIL_FIELDS = {
     "price", "price_updated_at", "cost_price", "stock", "stock_quantity", "promo", "bundle", "sort_rank",
     "variant_group", "brand_slug", "size_label", "questions", "content_updated_at", "out_of_stock_since",

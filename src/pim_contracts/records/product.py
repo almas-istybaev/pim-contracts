@@ -380,6 +380,79 @@ class MasterProductQuestion(BaseModel):
     )
 
 
+RoomRole = Literal[
+    "furniture", "sink", "mixer", "mirror", "mirror_cabinet", "toilet", "bath", "shower", "bath_mixer", "enclosure"
+]
+"""What a product is in the set room scheme (since 1.42.0). New keys are a minor bump; a consumer skips a product whose role it does not know."""
+
+RoomKind = Literal["counter", "vessel", "builtin", "freestanding"]
+"""Sub-kind of a room role (since 1.42.0): sink — counter | vessel; bath — builtin | freestanding."""
+
+RoomFinish = Literal["chrome", "black", "gold"]
+"""Metal colour of a product in the room scheme (since 1.42.0); glass, profile and mixer shapes are drawn as vectors."""
+
+RoomDimension = Literal["width", "height", "depth"]
+
+
+class MasterProductRoom(BaseModel):
+    """
+    Data of a product for the set room scheme (2.5D drawing of a ready-made set, since 1.42.0).
+
+    The sizes exist ONLY to scale the drawing. They are not product characteristics: the storefront must
+    never print them (characteristics, texts, JSON-LD, feeds, llms catalog), and every size listed in
+    `typical` is a typical value chosen by the owner, not a fact about this product.
+    """
+
+    model_config = ConfigDict(extra="ignore", from_attributes=True)
+
+    role: RoomRole = Field(..., description="What the product is in the room scheme")
+    kind: RoomKind | None = Field(
+        default=None,
+        description="Sub-kind: sink — counter | vessel; bath — builtin | freestanding; null for other roles",
+    )
+    cutout: str | None = Field(
+        default=None,
+        description=(
+            "Absolute CDN URL of a WebP photo with transparency, already cropped to the item (top crop baked in); "
+            "null — no cutout, the product is not drawn"
+        ),
+    )
+    cutout_width: int | None = Field(default=None, ge=1, description="Cutout width in px")
+    cutout_height: int | None = Field(default=None, ge=1, description="Cutout height in px")
+    width_cm: float | None = Field(
+        default=None,
+        gt=0,
+        description=(
+            "Front-view width along the wall (bath: length), cm. For drawing scale only, not a characteristic; "
+            "never show it to the buyer when listed in `typical`. null — the storefront takes the photo proportions"
+        ),
+    )
+    height_cm: float | None = Field(
+        default=None,
+        gt=0,
+        description="Height, cm. For drawing scale only, not a characteristic; same rules as width_cm",
+    )
+    depth_cm: float | None = Field(
+        default=None,
+        gt=0,
+        description=(
+            "Depth from the wall (bath: width), cm. For drawing scale only, not a characteristic; "
+            "same rules as width_cm"
+        ),
+    )
+    typical: list[RoomDimension] = Field(
+        default_factory=list,
+        description=(
+            "Which of width_cm/height_cm/depth_cm are typical values, not taken from the product's own "
+            "characteristics. FOR SCALE ONLY: a consumer must never show such a size to the buyer "
+            "(characteristics, text, JSON-LD, feeds, llms catalog)"
+        ),
+    )
+    finish: RoomFinish | None = Field(
+        default=None, description="Metal colour (glass, profile and mixer shapes are drawn as vectors); null — none"
+    )
+
+
 class MasterProductRecord(BaseModel):
     """Master product record as exported by inventory for storefronts."""
 
@@ -571,6 +644,13 @@ class MasterProductRecord(BaseModel):
         default=0,
         ge=0,
         description="Number of approved reviews, 0 when none (reviewCount in AggregateRating) (since 1.41.0)",
+    )
+    room: MasterProductRoom | None = Field(
+        default=None,
+        description=(
+            "Data for the set room scheme (since 1.42.0); null — the product is not drawn in the room "
+            "(it stays in the set list). Sizes inside are for drawing scale only, never characteristics"
+        ),
     )
 
 

@@ -23,6 +23,13 @@ pip install "git+ssh://git@github.com/almas-istybaev/pim-contracts.git@v1.15.0"
 
 История 1.5–1.11 — в сообщениях тегов (`git tag -n1`).
 
+### 1.42.0
+Комната-схема готового комплекта; все новые поля опциональные, payload 1.41.0 остаётся валидным:
+- Новая сущность `MasterProductRoom`: `role` (`furniture`|`sink`|`mixer`|`mirror`|`mirror_cabinet`|`toilet`|`bath`|`shower`|`bath_mixer`|`enclosure`), `kind?` (`counter`|`vessel`|`builtin`|`freestanding`), `cutout?` (URL WebP с альфой), `cutout_width?`/`cutout_height?` (px), `width_cm?`/`height_cm?`/`depth_cm?`, `typical: list[width|height|depth] = []`, `finish?` (`chrome`|`black`|`gold`). Размеры — ТОЛЬКО для масштаба схемы, не характеристики; размеры из `typical` нельзя показывать покупателю (характеристики, текст, JSON-LD, фиды, llms-каталог).
+- `MasterProductRecord.room: MasterProductRoom | None` (в конце); `null` — товар в комнате не рисуется.
+- `MasterBundleSetRecord.room_theme: "light" | "dark" | None` (в конце); `null` — light.
+- Экспортируются `MasterProductRoom`, `RoomRole`, `RoomKind`, `RoomFinish`, `RoomDimension`; входит в `schemas/storefront.schema.json`.
+
 ### 1.41.0
 Собственные отзывы покупателей; все новые поля опциональные или с дефолтом, payload 1.40.0 остаётся валидным:
 - Новая сущность `MasterReviewRecord` (+ `ReviewLang` = `ru` | `kk`): `id`, `product_id`, `rating` (int 1–5), `author_name` (только имя, 1–40 символов), `text` (до 2000), `pros?`, `cons?`, `created_at`, `published_at`, `reply_text?`, `reply_at?` (ответ магазина), `lang?`. Экспортируются только одобренные модератором отзывы; телефона и id заказа в DTO нет. Входит в `schemas/storefront.schema.json`.

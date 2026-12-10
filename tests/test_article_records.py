@@ -55,3 +55,15 @@ def test_extra_ignored_and_status_alias():
     a = MasterArticleRecord.model_validate({**MINIMAL, "future_field": 1})
     assert not hasattr(a, "future_field")
     assert set(ArticleStatus.__args__) == {"draft", "published"}
+
+
+NEW_FIELDS = ("author_name", "author_role", "author_role_kk", "rubric", "rubric_kk", "rubric_slug")
+
+
+def test_author_and_rubric_optional_since_1_43():
+    a = MasterArticleRecord.model_validate(MINIMAL)
+    assert all(getattr(a, f) is None for f in NEW_FIELDS)
+    payload = {**MINIMAL, **{f: f"v-{f}" for f in NEW_FIELDS}}
+    b = MasterArticleRecord.model_validate(payload)
+    assert all(getattr(b, f) == f"v-{f}" for f in NEW_FIELDS)
+    assert MasterArticleRecord.model_validate(b.model_dump(mode="json")) == b

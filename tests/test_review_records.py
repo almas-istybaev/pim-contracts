@@ -63,3 +63,44 @@ def test_no_personal_fields_leak():
 def test_product_rating_fields_default_and_backward_compat():
     assert MasterProductRecord.model_fields["rating_value"].default is None
     assert MasterProductRecord.model_fields["review_count"].default == 0
+
+
+# --- 1.43.0: shop-wide feed and reject reason ---
+from pim_contracts import (  # noqa: E402
+    MasterReviewFeedItem,
+    MasterReviewFeedPage,
+    ReviewRejectReason,
+)
+
+FEED_ITEM = {**MINIMAL, "product_name": "Смеситель Grohe"}
+
+
+def test_feed_item_extends_review_with_optional_product_fields():
+    i = MasterReviewFeedItem.model_validate(FEED_ITEM)
+    assert i.product_slug is None and i.product_photo_url is None
+    assert isinstance(i, MasterReviewRecord)
+    assert MasterReviewRecord.model_validate(MINIMAL).model_dump().keys() <= i.model_dump().keys()
+    with pytest.raises(ValidationError):
+        MasterReviewFeedItem.model_validate(MINIMAL)
+
+
+def test_feed_page_roundtrip_and_empty_summary():
+    page = {"items": [FEED_ITEM], "total": 1, "page": 1, "per_page": 20,
+            "summary": {"review_count": 1, "rating_value": 4.5}}
+    p = MasterReviewFeedPage.model_validate(page)
+    assert MasterReviewFeedPage.model_validate(p.model_dump(mode="json")) == p
+    empty = MasterReviewFeedPage.model_validate(
+        {"total": 0, "page": 1, "per_page": 20, "summary": {"review_count": 0}})
+    assert empty.items == [] and empty.summary.rating_value is None
+    with pytest.raises(ValidationError):
+        MasterReviewFeedPage.model_validate({**page, "page": 0})
+
+
+def test_reject_reason():
+    assert ReviewRejectReason.model_validate({"code": "link_invalid"}).field is None
+    r = ReviewRejectReason.model_validate({"field": "text", "code": "text_too_short"})
+    assert r.field == "text"
+    with pytest.raises(ValidationError):
+        ReviewRejectReason.model_validate({"field": "text", "code": "nope"})
+    with pytest.raises(ValidationError):
+        ReviewRejectReason.model_validate({"field": "text"})

@@ -21,6 +21,7 @@ from pim_contracts.events import (
     ProductStockUpdateEvent,
 )
 from pim_contracts.records import (
+    ArticleStatus,
     AttributeGroup,
     AttributeSection,
     BundleRole,
@@ -28,6 +29,7 @@ from pim_contracts.records import (
     BundleSetScenario,
     BundleSetTier,
     BundleTier,
+    MasterArticleRecord,
     MasterBrandPageRecord,
     MasterBrandPageTranslation,
     MasterBundleSetRecord,
@@ -81,6 +83,7 @@ __all__ = [
     "ROUTING_KEY_FEED_PRICE_UPDATE",
     "ROUTING_KEY_FEED_STOCK_UPDATE",
     "SCHEMA_VERSION",
+    "ArticleStatus",
     "AttributeGroup",
     "AttributeSection",
     "BaseEvent",
@@ -92,6 +95,7 @@ __all__ = [
     "CanonicalProductFeedEvent",
     "Currency",
     "EventType",
+    "MasterArticleRecord",
     "MasterBrandPageRecord",
     "MasterBrandPageTranslation",
     "MasterBundleSetRecord",

@@ -1,6 +1,7 @@
 """
 Read-only master record DTOs served by inventory to storefront consumers.
 """
+from pim_contracts.records.article import ArticleStatus, MasterArticleRecord
 from pim_contracts.records.brand import (
     MasterBrandPageRecord,
     MasterBrandPageTranslation,

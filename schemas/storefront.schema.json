@@ -364,6 +364,24 @@
           "title": "Slug",
           "type": "string"
         },
+        "tier": {
+          "anyOf": [
+            {
+              "enum": [
+                "economy",
+                "standard",
+                "comfort"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Set level for the tier switch (since 1.38.0), set by the content manager; null — the set is shown under no tier",
+          "title": "Tier"
+        },
         "translations": {
           "additionalProperties": {
             "$ref": "#/$defs/MasterBundleSetTranslation"
@@ -2251,5 +2269,5 @@
     }
   },
   "title": "pim-contracts storefront records",
-  "x-pim-contracts-version": "1.37.0"
+  "x-pim-contracts-version": "1.38.0"
 }

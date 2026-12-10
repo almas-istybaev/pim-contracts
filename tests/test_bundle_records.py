@@ -155,3 +155,13 @@ def test_bundle_set_scenarios():
     assert MasterBundleSetRecord.model_validate_json(rec.model_dump_json()).scenarios == ["small_room", "one_color"]
     with pytest.raises(ValidationError):
         MasterBundleSetRecord.model_validate({"slug": "s", "name": "Набор", "scenarios": ["loft"]})
+
+
+def test_bundle_set_tier():
+    """1.38.0: уровень набора; payload без него валиден (None), неизвестное значение — ошибка."""
+    assert MasterBundleSetRecord.model_validate({"slug": "s", "name": "Набор"}).tier is None
+    for tier in ("economy", "standard", "comfort"):
+        rec = MasterBundleSetRecord.model_validate({"slug": "s", "name": "Набор", "tier": tier})
+        assert MasterBundleSetRecord.model_validate_json(rec.model_dump_json()).tier == tier
+    with pytest.raises(ValidationError):
+        MasterBundleSetRecord.model_validate({"slug": "s", "name": "Набор", "tier": "premium"})

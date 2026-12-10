@@ -17,6 +17,13 @@ one_color — all metal (mixers, shower, mirror frame) in one finish; storage �
 drawers); premium — premium segment. New keys are a minor bump; a consumer skips keys it does not know.
 """
 
+BundleSetTier = Literal["economy", "standard", "comfort"]
+"""
+Level of a ready-made set for the storefront's tier switch (since 1.38.0): economy — Эконом,
+standard — Стандарт, comfort — Комфорт. One value per set; inside a tier the storefront sorts by price.
+New keys are a minor bump; a consumer skips a set whose tier it does not know.
+"""
+
 
 class BundleTier(BaseModel):
     """One discount step of the bundle rule (since 1.19.0)."""
@@ -146,5 +153,12 @@ class MasterBundleSetRecord(BaseModel):
         description=(
             "What the set solves, set by the content manager, no repeats (since 1.29.0); "
             "empty — the set is shown under no scenario filter"
+        ),
+    )
+    tier: BundleSetTier | None = Field(
+        default=None,
+        description=(
+            "Set level for the tier switch (since 1.38.0), set by the content manager; "
+            "null — the set is shown under no tier"
         ),
     )

@@ -165,3 +165,23 @@ def test_bundle_set_tier():
         assert MasterBundleSetRecord.model_validate_json(rec.model_dump_json()).tier == tier
     with pytest.raises(ValidationError):
         MasterBundleSetRecord.model_validate({"slug": "s", "name": "Набор", "tier": "premium"})
+
+
+def test_bundle_set_cover_fields():
+    """1.40.0: обложка набора; payload 1.39.0 без новых полей валиден, поля round-trip, в т.ч. kk."""
+    old = MasterBundleSetRecord.model_validate({"slug": "s", "name": "Набор", "tier": "economy"})
+    assert old.image_kind is None and old.cover_story is None
+    assert old.translations == {}
+    rec = MasterBundleSetRecord.model_validate({
+        "slug": "s", "name": "Набор", "image": "https://cdn/x.jpg", "image_kind": "cover",
+        "cover_story": "https://cdn/s.jpg",
+        "translations": {"kk": {"name": "Жиынтық", "image": "https://cdn/kk.jpg", "cover_story": "https://cdn/kks.jpg"}},
+    })
+    back = MasterBundleSetRecord.model_validate_json(rec.model_dump_json())
+    assert back == rec
+    assert back.image_kind == "cover" and back.cover_story == "https://cdn/s.jpg"
+    assert back.translations["kk"].image == "https://cdn/kk.jpg"
+    assert back.translations["kk"].cover_story == "https://cdn/kks.jpg"
+    assert MasterBundleSetRecord.model_validate({"slug": "s", "name": "Н", "image_kind": "product"}).image_kind == "product"
+    with pytest.raises(ValidationError):
+        MasterBundleSetRecord.model_validate({"slug": "s", "name": "Н", "image_kind": "photo"})

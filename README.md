@@ -23,6 +23,17 @@ pip install "git+ssh://git@github.com/almas-istybaev/pim-contracts.git@v1.15.0"
 
 История 1.5–1.11 — в сообщениях тегов (`git tag -n1`).
 
+### 1.40.0
+Обложка готового комплекта; все поля опциональные, 1.39.0-payload остаётся валидным:
+- `MasterBundleSetRecord.image_kind: BundleSetImageKind | None` (в конце) — что лежит в `image`: `cover` — обложка дизайнера 4:5, 1080×1350, зона цены y 878–1350 сплошная `#0B1F44`, без цен; `product` — фото товара. `null` — витрина сравнивает `image` с фото товаров набора. `BundleSetImageKind` экспортируется из `pim_contracts`.
+- `MasterBundleSetRecord.cover_story: str | None` — та же обложка 9:16, 1080×1920, зона цены y 1344–1920, абсолютный URL.
+- `MasterBundleSetTranslation.image` / `.cover_story` — казахские обложки 4:5 и 9:16; `null` — витрина рисует казахский баннер из фото товаров.
+- Уточнено описание `tier`: `null` — набор вне уровней, на главной и в `/komplekty` не показывается.
+
+### 1.39.0
+Новая сущность — статья раздела «Гид покупателя» (`santeh24.kz/guide`), существующие схемы не тронуты:
+- `MasterArticleRecord` (+ `ArticleStatus` = `draft` | `published`): `id`, `slug` (генерирует PIM), `status`, `title`, `meta_title?`, `meta_description?`, `lead` (ответ первым абзацем), `body_md` (Markdown), `cover_image_url?`, `cover_alt?`, `category_ids`, `product_ids`, `published_at?`, `updated_at`; казахские `title_kk`, `meta_title_kk`, `meta_description_kk`, `lead_kk`, `body_md_kk` — `null`, пока не переведено. Витрина выводит только `published`. Входит в `schemas/storefront.schema.json`.
+
 ### 1.38.0
 Уровень готового комплекта (переключатель «Эконом / Стандарт / Комфорт» на витрине) — опциональное поле, payload 1.37.0 валиден:
 - `MasterBundleSetRecord.tier: BundleSetTier | None` (в конце) — `economy` (Эконом), `standard` (Стандарт), `comfort` (Комфорт); одно значение на набор, ставит контент-менеджер. `null` — набор вне переключателя. Внутри уровня витрина сортирует по цене. Новые значения — minor; витрина пропускает набор с неизвестным уровнем. `BundleSetTier` экспортируется из `pim_contracts`.

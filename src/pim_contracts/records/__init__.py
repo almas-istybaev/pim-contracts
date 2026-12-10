@@ -1,6 +1,7 @@
 """
 Read-only master record DTOs served by inventory to storefront consumers.
 """
+from pim_contracts.records.article import ArticleStatus, MasterArticleRecord
 from pim_contracts.records.brand import (
     MasterBrandPageRecord,
     MasterBrandPageTranslation,
@@ -8,6 +9,7 @@ from pim_contracts.records.brand import (
 from pim_contracts.records.bundle import (
     BundleRole,
     BundleRules,
+    BundleSetImageKind,
     BundleSetScenario,
     BundleSetTier,
     BundleTier,
@@ -56,13 +58,16 @@ from pim_contracts.records.summary import (
 )
 
 __all__ = [
+    "ArticleStatus",
     "AttributeGroup",
     "AttributeSection",
     "BundleRole",
     "BundleRules",
+    "BundleSetImageKind",
     "BundleSetScenario",
     "BundleSetTier",
     "BundleTier",
+    "MasterArticleRecord",
     "MasterBrandPageRecord",
     "MasterBrandPageTranslation",
     "MasterBundleSetRecord",

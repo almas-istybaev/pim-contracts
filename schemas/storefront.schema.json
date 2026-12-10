@@ -499,6 +499,19 @@
     "MasterBundleSetRecord": {
       "description": "Ready-made set of products assembled by the content manager in the inventory admin (since 1.19.0).\n\nPublished only while every product of the set is in stock; the set price is the bundle\nquote of its products under BundleRules.",
       "properties": {
+        "cover_story": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "The same cover in 9:16, 1080×1920, price zone y 1344–1920, absolute public URL (since 1.40.0); null — none",
+          "title": "Cover Story"
+        },
         "description": {
           "anyOf": [
             {
@@ -532,6 +545,23 @@
           "default": null,
           "description": "Absolute public image URL; null — use product photos",
           "title": "Image"
+        },
+        "image_kind": {
+          "anyOf": [
+            {
+              "enum": [
+                "cover",
+                "product"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "What lies in `image` (since 1.40.0): cover — designer cover 4:5, 1080×1350, price zone y 878–1350 solid #0B1F44, no prices; product — a product photo; null — the storefront compares `image` with the set's product photos",
+          "title": "Image Kind"
         },
         "name": {
           "description": "Set name, Russian",
@@ -582,7 +612,7 @@
             }
           ],
           "default": null,
-          "description": "Set level for the tier switch (since 1.38.0), set by the content manager; null — the set is shown under no tier",
+          "description": "Set level for the tier switch (since 1.38.0), set by the content manager; null — the set is outside the tiers and is shown neither on the home page nor in /komplekty",
           "title": "Tier"
         },
         "translations": {
@@ -604,6 +634,19 @@
     "MasterBundleSetTranslation": {
       "description": "Translation of bundle set texts into one storefront language (since 1.19.0).",
       "properties": {
+        "cover_story": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Kazakh cover 9:16, absolute public URL (since 1.40.0); null — the storefront draws the Kazakh banner from product photos",
+          "title": "Cover Story"
+        },
         "description": {
           "anyOf": [
             {
@@ -632,6 +675,19 @@
           "default": null,
           "description": "Translated highlights, same order as the Russian ones (since 1.26.0); null — show the Russian ones",
           "title": "Highlights"
+        },
+        "image": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Kazakh cover 4:5, absolute public URL (since 1.40.0); null — the storefront draws the Kazakh banner from product photos",
+          "title": "Image"
         },
         "name": {
           "anyOf": [
@@ -2472,5 +2528,5 @@
     }
   },
   "title": "pim-contracts storefront records",
-  "x-pim-contracts-version": "1.39.0"
+  "x-pim-contracts-version": "1.40.0"
 }

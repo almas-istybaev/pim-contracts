@@ -24,6 +24,13 @@ standard — Стандарт, comfort — Комфорт. One value per set; in
 New keys are a minor bump; a consumer skips a set whose tier it does not know.
 """
 
+BundleSetImageKind = Literal["cover", "product"]
+"""
+What lies in MasterBundleSetRecord.image (since 1.40.0): cover — designer cover 4:5, 1080×1350, the price
+zone y 878–1350 is solid #0B1F44 with no prices; product — a product photo. New keys are a minor bump;
+a consumer treats a key it does not know as null.
+"""
+
 
 class BundleTier(BaseModel):
     """One discount step of the bundle rule (since 1.19.0)."""
@@ -111,6 +118,20 @@ class MasterBundleSetTranslation(BaseModel):
         default=None,
         description="Translated set description (since 1.26.0); null — use the Russian one",
     )
+    image: str | None = Field(
+        default=None,
+        description=(
+            "Kazakh cover 4:5, absolute public URL (since 1.40.0); null — the storefront draws "
+            "the Kazakh banner from product photos"
+        ),
+    )
+    cover_story: str | None = Field(
+        default=None,
+        description=(
+            "Kazakh cover 9:16, absolute public URL (since 1.40.0); null — the storefront draws "
+            "the Kazakh banner from product photos"
+        ),
+    )
 
 
 class MasterBundleSetRecord(BaseModel):
@@ -159,6 +180,21 @@ class MasterBundleSetRecord(BaseModel):
         default=None,
         description=(
             "Set level for the tier switch (since 1.38.0), set by the content manager; "
-            "null — the set is shown under no tier"
+            "null — the set is outside the tiers and is shown neither on the home page nor in /komplekty"
+        ),
+    )
+    image_kind: BundleSetImageKind | None = Field(
+        default=None,
+        description=(
+            "What lies in `image` (since 1.40.0): cover — designer cover 4:5, 1080×1350, price zone "
+            "y 878–1350 solid #0B1F44, no prices; product — a product photo; "
+            "null — the storefront compares `image` with the set's product photos"
+        ),
+    )
+    cover_story: str | None = Field(
+        default=None,
+        description=(
+            "The same cover in 9:16, 1080×1920, price zone y 1344–1920, absolute public URL "
+            "(since 1.40.0); null — none"
         ),
     )

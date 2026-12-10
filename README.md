@@ -23,6 +23,11 @@ pip install "git+ssh://git@github.com/almas-istybaev/pim-contracts.git@v1.15.0"
 
 История 1.5–1.11 — в сообщениях тегов (`git tag -n1`).
 
+### 1.41.0
+Собственные отзывы покупателей; все новые поля опциональные или с дефолтом, payload 1.40.0 остаётся валидным:
+- Новая сущность `MasterReviewRecord` (+ `ReviewLang` = `ru` | `kk`): `id`, `product_id`, `rating` (int 1–5), `author_name` (только имя, 1–40 символов), `text` (до 2000), `pros?`, `cons?`, `created_at`, `published_at`, `reply_text?`, `reply_at?` (ответ магазина), `lang?`. Экспортируются только одобренные модератором отзывы; телефона и id заказа в DTO нет. Входит в `schemas/storefront.schema.json`.
+- `MasterProductRecord.rating_value: float | None` (1 знак, 1.0–5.0; `null` — отзывов нет) и `review_count: int = 0` — для AggregateRating. В `PartnerProductRecord` не входят.
+
 ### 1.40.0
 Обложка готового комплекта; все поля опциональные, 1.39.0-payload остаётся валидным:
 - `MasterBundleSetRecord.image_kind: BundleSetImageKind | None` (в конце) — что лежит в `image`: `cover` — обложка дизайнера 4:5, 1080×1350, зона цены y 878–1350 сплошная `#0B1F44`, без цен; `product` — фото товара. `null` — витрина сравнивает `image` с фото товаров набора. `BundleSetImageKind` экспортируется из `pim_contracts`.

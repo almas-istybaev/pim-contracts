@@ -44,6 +44,7 @@ from pim_contracts.records.product import (
     RelationType,
     TranslationStatus,
 )
+from pim_contracts.records.review import MasterReviewRecord, ReviewLang
 from pim_contracts.records.search import (
     SearchHit,
     SearchMatch,
@@ -89,6 +90,7 @@ __all__ = [
     "MasterProductRecord",
     "MasterProductRelation",
     "MasterProductTranslation",
+    "MasterReviewRecord",
     "MasterVariantAxis",
     "MasterVariantGroup",
     "MasterVariantMember",
@@ -96,6 +98,7 @@ __all__ = [
     "PartnerProductRecord",
     "ProductVideo",
     "RelationType",
+    "ReviewLang",
     "SearchHit",
     "SearchMatch",
     "SearchMode",

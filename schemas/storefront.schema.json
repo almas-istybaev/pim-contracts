@@ -3382,7 +3382,7 @@
         "customer_name": {
           "anyOf": [
             {
-              "maxLength": 60,
+              "maxLength": 40,
               "type": "string"
             },
             {

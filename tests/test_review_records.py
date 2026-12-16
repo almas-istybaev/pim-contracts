@@ -229,10 +229,10 @@ def test_products_only_submission():
 def test_invite_customer_name_and_city():
     empty = ReviewInvite.model_validate({})
     assert empty.customer_name is None and empty.customer_city is None
-    assert ReviewInvite.model_validate({"customer_name": "А" * 60, "customer_city": "Алматы"})
-    for field in ("customer_name", "customer_city"):
+    assert ReviewInvite.model_validate({"customer_name": "А" * 40, "customer_city": "А" * 60})
+    for field, limit in (("customer_name", 40), ("customer_city", 60)):
         with pytest.raises(ValidationError):
-            ReviewInvite.model_validate({field: "А" * 61})
+            ReviewInvite.model_validate({field: "А" * (limit + 1)})
 
 
 @pytest.mark.parametrize("model, payload", [(MasterReviewRecord, MINIMAL), (MasterStoreReviewRecord, STORE)])

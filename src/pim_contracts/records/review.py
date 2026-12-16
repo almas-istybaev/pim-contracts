@@ -220,7 +220,7 @@ class ReviewInvite(BaseModel):
     store_review_expected: bool = Field(default=False, description="The form asks for a store review")
     submitted: bool = Field(default=False, description="The form of this link has already been sent")
     customer_name: str | None = Field(
-        default=None, max_length=60, description="First name only, filled by inventory from the order; null — unknown"
+        default=None, max_length=40, description="First name only, filled by inventory from the order; null — unknown"
     )
     customer_city: str | None = Field(
         default=None, max_length=60, description="City, filled by inventory from the order; null — unknown"

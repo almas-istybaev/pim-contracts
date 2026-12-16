@@ -2540,6 +2540,20 @@
     "MasterReviewFeedItem": {
       "description": "Item of the shop-wide review feed (since 1.43.0): the review plus what a link to the product needs.",
       "properties": {
+        "author_city": {
+          "anyOf": [
+            {
+              "maxLength": 60,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Customer city from the order; null — not shown (since 1.45.0)",
+          "title": "Author City"
+        },
         "author_name": {
           "description": "Customer first name only, no surname, phone or order data",
           "maxLength": 40,
@@ -2587,6 +2601,14 @@
           "default": null,
           "description": "ru | kk; null — not detected",
           "title": "Lang"
+        },
+        "photos": {
+          "description": "Customer photos in display order; empty when none (since 1.45.0)",
+          "items": {
+            "$ref": "#/$defs/ReviewPhoto"
+          },
+          "title": "Photos",
+          "type": "array"
         },
         "product_id": {
           "description": "MasterProductRecord.id the review belongs to",
@@ -2677,8 +2699,16 @@
           "description": "Store reply; null — no reply yet",
           "title": "Reply Text"
         },
+        "tags": {
+          "description": "One-tap tags the customer chose; empty when none (since 1.45.0)",
+          "items": {
+            "$ref": "#/$defs/ReviewTag"
+          },
+          "title": "Tags",
+          "type": "array"
+        },
         "text": {
-          "description": "Review text as the customer wrote it, up to 2000 characters",
+          "description": "Review text as the customer wrote it, up to 2000 characters; empty — stars and tags only",
           "maxLength": 2000,
           "title": "Text",
           "type": "string"
@@ -2774,6 +2804,20 @@
     "MasterReviewRecord": {
       "description": "One approved customer review of a product (since 1.41.0). Unapproved reviews are never exported.",
       "properties": {
+        "author_city": {
+          "anyOf": [
+            {
+              "maxLength": 60,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Customer city from the order; null — not shown (since 1.45.0)",
+          "title": "Author City"
+        },
         "author_name": {
           "description": "Customer first name only, no surname, phone or order data",
           "maxLength": 40,
@@ -2821,6 +2865,14 @@
           "default": null,
           "description": "ru | kk; null — not detected",
           "title": "Lang"
+        },
+        "photos": {
+          "description": "Customer photos in display order; empty when none (since 1.45.0)",
+          "items": {
+            "$ref": "#/$defs/ReviewPhoto"
+          },
+          "title": "Photos",
+          "type": "array"
         },
         "product_id": {
           "description": "MasterProductRecord.id the review belongs to",
@@ -2880,8 +2932,16 @@
           "description": "Store reply; null — no reply yet",
           "title": "Reply Text"
         },
+        "tags": {
+          "description": "One-tap tags the customer chose; empty when none (since 1.45.0)",
+          "items": {
+            "$ref": "#/$defs/ReviewTag"
+          },
+          "title": "Tags",
+          "type": "array"
+        },
         "text": {
-          "description": "Review text as the customer wrote it, up to 2000 characters",
+          "description": "Review text as the customer wrote it, up to 2000 characters; empty — stars and tags only",
           "maxLength": 2000,
           "title": "Text",
           "type": "string"
@@ -2897,6 +2957,174 @@
         "published_at"
       ],
       "title": "MasterReviewRecord",
+      "type": "object"
+    },
+    "MasterStoreReviewFeedPage": {
+      "description": "One page of the store review feed, newest first by created_at (since 1.45.0).",
+      "properties": {
+        "items": {
+          "description": "Reviews of this page, newest first",
+          "items": {
+            "$ref": "#/$defs/MasterStoreReviewRecord"
+          },
+          "title": "Items",
+          "type": "array"
+        },
+        "page": {
+          "description": "Page number, from 1",
+          "minimum": 1,
+          "title": "Page",
+          "type": "integer"
+        },
+        "per_page": {
+          "description": "Page size",
+          "minimum": 1,
+          "title": "Per Page",
+          "type": "integer"
+        },
+        "summary": {
+          "$ref": "#/$defs/MasterReviewFeedSummary",
+          "description": "Totals over all published store reviews only, product reviews not counted"
+        },
+        "total": {
+          "description": "Number of reviews matching the filter, across all pages",
+          "minimum": 0,
+          "title": "Total",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "total",
+        "page",
+        "per_page",
+        "summary"
+      ],
+      "title": "MasterStoreReviewFeedPage",
+      "type": "object"
+    },
+    "MasterStoreReviewRecord": {
+      "description": "One approved review of the shop itself, not of a product (since 1.45.0).\n\nShown on /otzyvy only, never in Review / AggregateRating JSON-LD.",
+      "properties": {
+        "author_city": {
+          "anyOf": [
+            {
+              "maxLength": 60,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Customer city from the order; null — not shown (since 1.45.0)",
+          "title": "Author City"
+        },
+        "author_name": {
+          "anyOf": [
+            {
+              "maxLength": 40,
+              "minLength": 1,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Customer first name only, no surname, phone or order data; null — show the review without a name",
+          "title": "Author Name"
+        },
+        "created_at": {
+          "description": "UTC moment the customer submitted the review",
+          "format": "date-time",
+          "title": "Created At",
+          "type": "string"
+        },
+        "id": {
+          "description": "Store review id in PIM",
+          "title": "Id",
+          "type": "integer"
+        },
+        "lang": {
+          "anyOf": [
+            {
+              "enum": [
+                "ru",
+                "kk"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "ru | kk; null — not detected",
+          "title": "Lang"
+        },
+        "rating": {
+          "description": "Stars, 1-5",
+          "maximum": 5,
+          "minimum": 1,
+          "title": "Rating",
+          "type": "integer"
+        },
+        "reply_at": {
+          "anyOf": [
+            {
+              "format": "date-time",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "UTC moment of the store reply; null — no reply",
+          "title": "Reply At"
+        },
+        "reply_text": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Store reply; null — no reply yet",
+          "title": "Reply Text"
+        },
+        "tags": {
+          "description": "One-tap tags the customer chose",
+          "items": {
+            "$ref": "#/$defs/ReviewTag"
+          },
+          "title": "Tags",
+          "type": "array"
+        },
+        "text": {
+          "anyOf": [
+            {
+              "maxLength": 2000,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Review text; null — no text",
+          "title": "Text"
+        }
+      },
+      "required": [
+        "id",
+        "rating",
+        "created_at"
+      ],
+      "title": "MasterStoreReviewRecord",
       "type": "object"
     },
     "MasterVariantAxis": {
@@ -3134,6 +3362,229 @@
       "title": "ProductVideo",
       "type": "object"
     },
+    "ReviewInvite": {
+      "description": "What the form behind a personal review link needs (since 1.45.0). No phone, order id or token.\n\nUnder the stars the storefront shows the tag_options of the block's target: positive ones for 4-5 stars,\nnegative ones for 1-3 stars.",
+      "properties": {
+        "customer_city": {
+          "anyOf": [
+            {
+              "maxLength": 60,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "City, filled by inventory from the order; null — unknown",
+          "title": "Customer City"
+        },
+        "customer_name": {
+          "anyOf": [
+            {
+              "maxLength": 40,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "First name only, filled by inventory from the order; null — unknown",
+          "title": "Customer Name"
+        },
+        "product_id": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "The only product of a single-product invite",
+          "title": "Product Id"
+        },
+        "product_ids": {
+          "description": "Products of an order invite, at most 3",
+          "items": {
+            "type": "integer"
+          },
+          "maxItems": 3,
+          "title": "Product Ids",
+          "type": "array"
+        },
+        "products": {
+          "description": "Product cards for the form, in display order",
+          "items": {
+            "$ref": "#/$defs/ReviewInviteProduct"
+          },
+          "maxItems": 3,
+          "title": "Products",
+          "type": "array"
+        },
+        "store_review_expected": {
+          "default": false,
+          "description": "The form asks for a store review",
+          "title": "Store Review Expected",
+          "type": "boolean"
+        },
+        "submitted": {
+          "default": false,
+          "description": "The form of this link has already been sent",
+          "title": "Submitted",
+          "type": "boolean"
+        },
+        "tag_options": {
+          "description": "One-tap tags to offer, in display order; empty — no chips",
+          "items": {
+            "$ref": "#/$defs/ReviewTagOption"
+          },
+          "title": "Tag Options",
+          "type": "array"
+        }
+      },
+      "title": "ReviewInvite",
+      "type": "object"
+    },
+    "ReviewInviteProduct": {
+      "description": "A product of the order as the review form shows it (since 1.45.0).",
+      "properties": {
+        "id": {
+          "description": "MasterProductRecord.id",
+          "title": "Id",
+          "type": "integer"
+        },
+        "name": {
+          "description": "Product title, RU",
+          "title": "Name",
+          "type": "string"
+        },
+        "name_kk": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Product title, KK; null — show the RU one",
+          "title": "Name Kk"
+        },
+        "photo_url": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Main product photo on the CDN; null — no photo",
+          "title": "Photo Url"
+        },
+        "slug": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Product URL slug; null — no link can be built",
+          "title": "Slug"
+        }
+      },
+      "required": [
+        "id",
+        "name"
+      ],
+      "title": "ReviewInviteProduct",
+      "type": "object"
+    },
+    "ReviewPhoto": {
+      "description": "A customer photo attached to an approved review (since 1.45.0).",
+      "properties": {
+        "alt": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Alt text; null — the storefront writes its own",
+          "title": "Alt"
+        },
+        "height": {
+          "anyOf": [
+            {
+              "minimum": 1,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Height in px; null — unknown",
+          "title": "Height"
+        },
+        "url": {
+          "description": "Photo on the PIM CDN",
+          "title": "Url",
+          "type": "string"
+        },
+        "width": {
+          "anyOf": [
+            {
+              "minimum": 1,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Width in px; null — unknown",
+          "title": "Width"
+        }
+      },
+      "required": [
+        "url"
+      ],
+      "title": "ReviewPhoto",
+      "type": "object"
+    },
+    "ReviewPhotoUpload": {
+      "description": "Answer to a photo upload from the review form (since 1.45.0).",
+      "properties": {
+        "id": {
+          "description": "Photo id to send back in ReviewSubmissionProduct.photo_ids",
+          "title": "Id",
+          "type": "integer"
+        },
+        "url": {
+          "description": "Uploaded photo URL for the preview",
+          "title": "Url",
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "url"
+      ],
+      "title": "ReviewPhotoUpload",
+      "type": "object"
+    },
     "ReviewRejectReason": {
       "description": "Body of the 422 answer to a review submission (since 1.43.0). The buyer text is written by the storefront.",
       "properties": {
@@ -3160,7 +3611,7 @@
             }
           ],
           "default": null,
-          "description": "Form field the reason belongs to (text, rating, pros, cons, author_name); null — the whole submission, e.g. link_invalid",
+          "description": "Form field the reason belongs to (text, rating, pros, cons); null — the whole submission, e.g. link_invalid",
           "title": "Field"
         }
       },
@@ -3168,6 +3619,259 @@
         "code"
       ],
       "title": "ReviewRejectReason",
+      "type": "object"
+    },
+    "ReviewSubmission": {
+      "description": "Body of an order review form submission (since 1.45.0).\n\nName and city are not typed in the form: inventory takes them from the order. At least one of\nstore_review and product_reviews must be present.",
+      "properties": {
+        "anonymous": {
+          "default": false,
+          "description": "true — publish neither the name nor the city",
+          "title": "Anonymous",
+          "type": "boolean"
+        },
+        "lang": {
+          "anyOf": [
+            {
+              "enum": [
+                "ru",
+                "kk"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "ru | kk — form language",
+          "title": "Lang"
+        },
+        "photo_consent": {
+          "default": false,
+          "description": "The customer allows showing the photos in the shop's social media",
+          "title": "Photo Consent",
+          "type": "boolean"
+        },
+        "product_reviews": {
+          "description": "Reviews of the products the customer chose to rate",
+          "items": {
+            "$ref": "#/$defs/ReviewSubmissionProduct"
+          },
+          "maxItems": 3,
+          "title": "Product Reviews",
+          "type": "array"
+        },
+        "store_review": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/ReviewSubmissionStore"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Store review; null — the form asks about products only"
+        }
+      },
+      "title": "ReviewSubmission",
+      "type": "object"
+    },
+    "ReviewSubmissionProduct": {
+      "description": "One product of an order review form; its text belongs to this product only (since 1.45.0).\n\nThe whole block is optional: without stars the storefront does not send it, so rating is required.",
+      "properties": {
+        "photo_ids": {
+          "description": "ReviewPhotoUpload.id of the uploaded photos, at most 5",
+          "items": {
+            "type": "integer"
+          },
+          "maxItems": 5,
+          "title": "Photo Ids",
+          "type": "array"
+        },
+        "product_id": {
+          "description": "One of ReviewInvite.product_ids",
+          "title": "Product Id",
+          "type": "integer"
+        },
+        "rating": {
+          "description": "Stars, 1-5",
+          "maximum": 5,
+          "minimum": 1,
+          "title": "Rating",
+          "type": "integer"
+        },
+        "tags": {
+          "description": "ReviewTagOption.code chosen for this product",
+          "items": {
+            "type": "string"
+          },
+          "maxItems": 8,
+          "title": "Tags",
+          "type": "array"
+        },
+        "text": {
+          "anyOf": [
+            {
+              "maxLength": 2000,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Review of this product",
+          "title": "Text"
+        }
+      },
+      "required": [
+        "product_id",
+        "rating"
+      ],
+      "title": "ReviewSubmissionProduct",
+      "type": "object"
+    },
+    "ReviewSubmissionStore": {
+      "description": "Store part of an order review form (since 1.45.0).",
+      "properties": {
+        "rating": {
+          "description": "Stars, 1-5",
+          "maximum": 5,
+          "minimum": 1,
+          "title": "Rating",
+          "type": "integer"
+        },
+        "tags": {
+          "description": "ReviewTagOption.code chosen for the store",
+          "items": {
+            "type": "string"
+          },
+          "maxItems": 8,
+          "title": "Tags",
+          "type": "array"
+        },
+        "text": {
+          "anyOf": [
+            {
+              "maxLength": 2000,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "What the customer liked or not",
+          "title": "Text"
+        }
+      },
+      "required": [
+        "rating"
+      ],
+      "title": "ReviewSubmissionStore",
+      "type": "object"
+    },
+    "ReviewTag": {
+      "description": "A one-tap tag of an approved review (since 1.45.0).",
+      "properties": {
+        "code": {
+          "description": "Machine-readable tag code, set owned by inventory",
+          "title": "Code",
+          "type": "string"
+        },
+        "label": {
+          "description": "Chip text, RU",
+          "title": "Label",
+          "type": "string"
+        },
+        "label_kk": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Chip text, KK; null — show the RU one",
+          "title": "Label Kk"
+        }
+      },
+      "required": [
+        "code",
+        "label"
+      ],
+      "title": "ReviewTag",
+      "type": "object"
+    },
+    "ReviewTagOption": {
+      "description": "A tag the review form offers as a chip with an icon (since 1.45.0).",
+      "properties": {
+        "code": {
+          "description": "Code to send back in tags",
+          "title": "Code",
+          "type": "string"
+        },
+        "icon": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Icon key, the storefront draws it; null — no icon",
+          "title": "Icon"
+        },
+        "label": {
+          "description": "Chip text, RU",
+          "title": "Label",
+          "type": "string"
+        },
+        "label_kk": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Chip text, KK; null — show the RU one",
+          "title": "Label Kk"
+        },
+        "polarity": {
+          "description": "positive — 4-5 stars, negative — 1-3 stars",
+          "enum": [
+            "positive",
+            "negative"
+          ],
+          "title": "Polarity",
+          "type": "string"
+        },
+        "target": {
+          "description": "Which block of the form offers the tag",
+          "enum": [
+            "store",
+            "product"
+          ],
+          "title": "Target",
+          "type": "string"
+        }
+      },
+      "required": [
+        "code",
+        "label",
+        "polarity",
+        "target"
+      ],
+      "title": "ReviewTagOption",
       "type": "object"
     },
     "SearchHit": {
@@ -3239,5 +3943,5 @@
     }
   },
   "title": "pim-contracts storefront records",
-  "x-pim-contracts-version": "1.44.0"
+  "x-pim-contracts-version": "1.45.0"
 }

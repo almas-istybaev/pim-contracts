@@ -1,17 +1,17 @@
 """
 Customer review DTO — santeh24's own reviews (since 1.41.0).
 
-Since 1.45.0 one link covers a whole order: a store review plus up to 3 product reviews with photos.
+Since 1.45.0 one link covers a whole order: up to 3 product reviews with photos, optionally a store review.
 
 After delivery the manager sends the customer a personal link to a form; the review is moderated in the
 PIM admin and inventory serves only approved ones. The storefront renders them, the rating and the
 Review / AggregateRating JSON-LD. Personal data never gets here: no phone, no order id, author_name is
-a first name only. Consumers: santeh24.kz frontend/src/lib/pim.ts.
+a first name only and author_city a city, both taken from the order. Consumers: santeh24.kz frontend/src/lib/pim.ts.
 """
 from datetime import datetime
 from typing import Annotated, Literal
 
-from pydantic import AfterValidator, BaseModel, ConfigDict, Field
+from pydantic import AfterValidator, BaseModel, ConfigDict, Field, model_validator
 
 ReviewLang = Literal["ru", "kk"]
 """Language the customer wrote the review in. New values are a minor bump."""
@@ -77,6 +77,9 @@ class MasterReviewRecord(BaseModel):
     )
     pros: str | None = Field(default=None, description="Advantages; null — the customer left it empty")
     cons: str | None = Field(default=None, description="Disadvantages; null — the customer left it empty")
+    author_city: str | None = Field(
+        default=None, max_length=60, description="Customer city from the order; null — not shown (since 1.45.0)"
+    )
     created_at: datetime = Field(..., description="UTC moment the customer submitted the review")
     published_at: datetime = Field(
         ..., description="UTC moment of approval by the content manager (datePublished in Review JSON-LD)"
@@ -140,7 +143,7 @@ class ReviewRejectReason(BaseModel):
     model_config = ConfigDict(extra="ignore", from_attributes=True)
 
     field: str | None = Field(
-        default=None, description="Form field the reason belongs to (text, rating, pros, cons, author_name); null — the whole submission, e.g. link_invalid"
+        default=None, description="Form field the reason belongs to (text, rating, pros, cons); null — the whole submission, e.g. link_invalid"
     )
     code: ReviewRejectCode = Field(..., description="Machine-readable reason")
 
@@ -162,6 +165,9 @@ class MasterStoreReviewRecord(BaseModel):
         min_length=1,
         max_length=40,
         description="Customer first name only, no surname, phone or order data; null — show the review without a name",
+    )
+    author_city: str | None = Field(
+        default=None, max_length=60, description="Customer city from the order; null — not shown (since 1.45.0)"
     )
     created_at: datetime = Field(..., description="UTC moment the customer submitted the review")
     reply_text: str | None = Field(default=None, description="Store reply; null — no reply yet")
@@ -213,6 +219,12 @@ class ReviewInvite(BaseModel):
     )
     store_review_expected: bool = Field(default=False, description="The form asks for a store review")
     submitted: bool = Field(default=False, description="The form of this link has already been sent")
+    customer_name: str | None = Field(
+        default=None, max_length=60, description="First name only, filled by inventory from the order; null — unknown"
+    )
+    customer_city: str | None = Field(
+        default=None, max_length=60, description="City, filled by inventory from the order; null — unknown"
+    )
     tag_options: list[ReviewTagOption] = Field(
         default_factory=list, description="One-tap tags to offer, in display order; empty — no chips"
     )
@@ -246,21 +258,31 @@ class ReviewSubmissionProduct(BaseModel):
 
 
 class ReviewSubmission(BaseModel):
-    """Body of an order review form submission (since 1.45.0)."""
+    """Body of an order review form submission (since 1.45.0).
+
+    Name and city are not typed in the form: inventory takes them from the order. At least one of
+    store_review and product_reviews must be present.
+    """
 
     model_config = ConfigDict(extra="ignore", from_attributes=True)
 
-    store_review: ReviewSubmissionStore = Field(..., description="Store review; its stars are the only thing the customer must fill in")
+    store_review: ReviewSubmissionStore | None = Field(
+        default=None, description="Store review; null — the form asks about products only"
+    )
     product_reviews: list[ReviewSubmissionProduct] = Field(
         default_factory=list, max_length=3, description="Reviews of the products the customer chose to rate"
     )
-    author_name: str | None = Field(
-        default=None, min_length=1, max_length=40, description="Customer first name only; null — left empty"
-    )
+    anonymous: bool = Field(default=False, description="true — publish neither the name nor the city")
     photo_consent: bool = Field(
         default=False, description="The customer allows showing the photos in the shop's social media"
     )
     lang: ReviewLang | None = Field(default=None, description="ru | kk — form language")
+
+    @model_validator(mode="after")
+    def _not_empty(self) -> "ReviewSubmission":
+        if self.store_review is None and not self.product_reviews:
+            raise ValueError("product_reviews is empty and there is no store_review")
+        return self
 
 
 class ReviewPhotoUpload(BaseModel):

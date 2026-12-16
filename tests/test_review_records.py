@@ -145,15 +145,16 @@ def test_invite_defaults_and_limits():
         ReviewInvite.model_validate({"product_ids": [1, 2, 3, 4]})
 
 
-def test_submission_requires_only_store_stars_and_name():
-    base = {"store_review": {"rating": 5}, "author_name": "Айгерим"}
+def test_submission_requires_only_stars():
+    base = {"store_review": {"rating": 5}}
     s = ReviewSubmission.model_validate(base)
     assert s.product_reviews == [] and s.photo_consent is False and s.store_review.text is None
     product = {"product_id": 42, "rating": 3}
     assert ReviewSubmission.model_validate({**base, "product_reviews": [product]}).product_reviews[0].photo_ids == []
     for bad in (
-        {"author_name": "Айгерим"},
-        {**base, "author_name": ""},
+        {},
+        {"product_reviews": []},
+        {"store_review": None, "product_reviews": []},
         {**base, "store_review": {"text": "без оценки"}},
         {**base, "product_reviews": [product] * 4},
         {**base, "product_reviews": [{"product_id": 42}]},
@@ -167,8 +168,7 @@ def test_photo_upload():
     assert ReviewPhotoUpload.model_validate({"id": 7, "url": "https://cdn.example/a.webp"}).id == 7
 
 
-def test_author_name_is_optional_in_order_review():
-    assert ReviewSubmission.model_validate({"store_review": {"rating": 5}}).author_name is None
+def test_author_name_is_optional_in_store_review():
     nameless = {k: v for k, v in STORE.items() if k != "author_name"}
     assert MasterStoreReviewRecord.model_validate(nameless).author_name is None
 
@@ -214,3 +214,30 @@ def test_tag_codes_limits(tags):
                 {"store_review": {"rating": 5}, "product_reviews": [{"product_id": 1, "rating": 5, "tags": tags}]}):
         with pytest.raises(ValidationError):
             ReviewSubmission.model_validate(bad)
+
+
+# --- 1.45.0: products-only form, name and city from the order ---
+
+
+def test_products_only_submission():
+    s = ReviewSubmission.model_validate({"product_reviews": [{"product_id": 42, "rating": 5}]})
+    assert s.store_review is None and s.anonymous is False
+    assert ReviewSubmission.model_validate({**s.model_dump(mode="json"), "anonymous": True}).anonymous is True
+    assert "author_name" not in ReviewSubmission.model_fields
+
+
+def test_invite_customer_name_and_city():
+    empty = ReviewInvite.model_validate({})
+    assert empty.customer_name is None and empty.customer_city is None
+    assert ReviewInvite.model_validate({"customer_name": "А" * 60, "customer_city": "Алматы"})
+    for field in ("customer_name", "customer_city"):
+        with pytest.raises(ValidationError):
+            ReviewInvite.model_validate({field: "А" * 61})
+
+
+@pytest.mark.parametrize("model, payload", [(MasterReviewRecord, MINIMAL), (MasterStoreReviewRecord, STORE)])
+def test_author_city(model, payload):
+    assert model.model_validate(payload).author_city is None
+    assert model.model_validate({**payload, "author_city": "Тараз"}).author_city == "Тараз"
+    with pytest.raises(ValidationError):
+        model.model_validate({**payload, "author_city": "А" * 61})

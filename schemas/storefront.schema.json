@@ -2540,6 +2540,20 @@
     "MasterReviewFeedItem": {
       "description": "Item of the shop-wide review feed (since 1.43.0): the review plus what a link to the product needs.",
       "properties": {
+        "author_city": {
+          "anyOf": [
+            {
+              "maxLength": 60,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Customer city from the order; null — not shown (since 1.45.0)",
+          "title": "Author City"
+        },
         "author_name": {
           "description": "Customer first name only, no surname, phone or order data",
           "maxLength": 40,
@@ -2790,6 +2804,20 @@
     "MasterReviewRecord": {
       "description": "One approved customer review of a product (since 1.41.0). Unapproved reviews are never exported.",
       "properties": {
+        "author_city": {
+          "anyOf": [
+            {
+              "maxLength": 60,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Customer city from the order; null — not shown (since 1.45.0)",
+          "title": "Author City"
+        },
         "author_name": {
           "description": "Customer first name only, no surname, phone or order data",
           "maxLength": 40,
@@ -2977,6 +3005,20 @@
     "MasterStoreReviewRecord": {
       "description": "One approved review of the shop itself, not of a product (since 1.45.0).\n\nShown on /otzyvy only, never in Review / AggregateRating JSON-LD.",
       "properties": {
+        "author_city": {
+          "anyOf": [
+            {
+              "maxLength": 60,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Customer city from the order; null — not shown (since 1.45.0)",
+          "title": "Author City"
+        },
         "author_name": {
           "anyOf": [
             {
@@ -3323,6 +3365,34 @@
     "ReviewInvite": {
       "description": "What the form behind a personal review link needs (since 1.45.0). No phone, order id or token.\n\nUnder the stars the storefront shows the tag_options of the block's target: positive ones for 4-5 stars,\nnegative ones for 1-3 stars.",
       "properties": {
+        "customer_city": {
+          "anyOf": [
+            {
+              "maxLength": 60,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "City, filled by inventory from the order; null — unknown",
+          "title": "Customer City"
+        },
+        "customer_name": {
+          "anyOf": [
+            {
+              "maxLength": 60,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "First name only, filled by inventory from the order; null — unknown",
+          "title": "Customer Name"
+        },
         "product_id": {
           "anyOf": [
             {
@@ -3541,7 +3611,7 @@
             }
           ],
           "default": null,
-          "description": "Form field the reason belongs to (text, rating, pros, cons, author_name); null — the whole submission, e.g. link_invalid",
+          "description": "Form field the reason belongs to (text, rating, pros, cons); null — the whole submission, e.g. link_invalid",
           "title": "Field"
         }
       },
@@ -3552,22 +3622,13 @@
       "type": "object"
     },
     "ReviewSubmission": {
-      "description": "Body of an order review form submission (since 1.45.0).",
+      "description": "Body of an order review form submission (since 1.45.0).\n\nName and city are not typed in the form: inventory takes them from the order. At least one of\nstore_review and product_reviews must be present.",
       "properties": {
-        "author_name": {
-          "anyOf": [
-            {
-              "maxLength": 40,
-              "minLength": 1,
-              "type": "string"
-            },
-            {
-              "type": "null"
-            }
-          ],
-          "default": null,
-          "description": "Customer first name only; null — left empty",
-          "title": "Author Name"
+        "anonymous": {
+          "default": false,
+          "description": "true — publish neither the name nor the city",
+          "title": "Anonymous",
+          "type": "boolean"
         },
         "lang": {
           "anyOf": [
@@ -3602,13 +3663,18 @@
           "type": "array"
         },
         "store_review": {
-          "$ref": "#/$defs/ReviewSubmissionStore",
-          "description": "Store review; its stars are the only thing the customer must fill in"
+          "anyOf": [
+            {
+              "$ref": "#/$defs/ReviewSubmissionStore"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Store review; null — the form asks about products only"
         }
       },
-      "required": [
-        "store_review"
-      ],
       "title": "ReviewSubmission",
       "type": "object"
     },

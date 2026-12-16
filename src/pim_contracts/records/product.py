@@ -344,6 +344,20 @@ class MasterVariantGroup(BaseModel):
             "export, which consumers should skip"
         ),
     )
+    description: str | None = Field(
+        default=None,
+        description=(
+            "Description of the model in Russian without facts of a single member, i.e. no values of the axes "
+            "(since 1.44.0); null — the text is not ready yet or was cleared after the members or axes changed"
+        ),
+    )
+    description_kk: str | None = Field(
+        default=None,
+        description=(
+            "The same in Kazakh, written from the facts directly in Kazakh, not translated from Russian "
+            "(since 1.44.0); null — not ready or cleared"
+        ),
+    )
 
 
 class MasterProductQuestionTranslation(BaseModel):

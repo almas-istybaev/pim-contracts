@@ -23,6 +23,10 @@ pip install "git+ssh://git@github.com/almas-istybaev/pim-contracts.git@v1.15.0"
 
 История 1.5–1.11 — в сообщениях тегов (`git tag -n1`).
 
+### 1.44.0
+Общее описание группы вариантов для фидов с одной карточкой на модель (RFC satu 001); payload 1.43.0 валиден:
+- `MasterVariantGroup.description`, `.description_kk: str | None`: описание модели без значений осей `axes`; KK пишется сразу по-казахски. `null` — текст не готов или обнулён PIM после смены состава или осей; потребитель тогда берёт описание самого товара.
+
 ### 1.43.0
 Лента отзывов по магазину, причина отказа при отправке отзыва, автор и рубрика статьи (RFC santeh24.kz 003 и 004); `MasterReviewRecord` не менялся, payload 1.42.0 валиден:
 - `MasterReviewFeedItem` (наследует `MasterReviewRecord`) + `product_name: str`, `product_slug: str | None`, `product_photo_url: str | None`.

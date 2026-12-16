@@ -855,3 +855,17 @@ def test_search_keywords_rejects_non_list() -> None:
         MasterProductRecord.model_validate(
             {"id": 9, "name": "Бокс", "price": 1.0, "stock": "в наличии", "search_keywords": "душевой бокс"}
         )
+
+
+def test_variant_group_description_is_optional():
+    group = MasterVariantGroup.model_validate({"id": 1})
+    assert group.description is None
+    assert group.description_kk is None
+
+
+def test_variant_group_description_is_serialized():
+    group = MasterVariantGroup(id=1, description="Акриловая ванна", description_kk="Акрил ванна")
+    data = group.model_dump(mode="json")
+    assert data["description"] == "Акриловая ванна"
+    assert data["description_kk"] == "Акрил ванна"
+    assert MasterVariantGroup.model_validate(data) == group

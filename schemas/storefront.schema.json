@@ -2944,6 +2944,32 @@
           "title": "Axes",
           "type": "array"
         },
+        "description": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Description of the model in Russian without facts of a single member, i.e. no values of the axes (since 1.44.0); null — the text is not ready yet or was cleared after the members or axes changed",
+          "title": "Description"
+        },
+        "description_kk": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "The same in Kazakh, written from the facts directly in Kazakh, not translated from Russian (since 1.44.0); null — not ready or cleared",
+          "title": "Description Kk"
+        },
         "id": {
           "description": "Variant group id, stable while the group exists",
           "title": "Id",
@@ -3213,5 +3239,5 @@
     }
   },
   "title": "pim-contracts storefront records",
-  "x-pim-contracts-version": "1.43.0"
+  "x-pim-contracts-version": "1.44.0"
 }

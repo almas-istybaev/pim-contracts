@@ -9,12 +9,45 @@ Review / AggregateRating JSON-LD. Personal data never gets here: no phone, no or
 a first name only. Consumers: santeh24.kz frontend/src/lib/pim.ts.
 """
 from datetime import datetime
-from typing import Literal
+from typing import Annotated, Literal
 
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import AfterValidator, BaseModel, ConfigDict, Field
 
 ReviewLang = Literal["ru", "kk"]
 """Language the customer wrote the review in. New values are a minor bump."""
+
+
+def _unique(codes: list[str]) -> list[str]:
+    if len(set(codes)) != len(codes):
+        raise ValueError("duplicate tag codes")
+    return codes
+
+
+ReviewTagCodes = Annotated[list[str], Field(max_length=8), AfterValidator(_unique)]
+"""Codes of the one-tap tags the customer chose: at most 8, no repeats. The set is owned by inventory."""
+
+
+class ReviewTag(BaseModel):
+    """A one-tap tag of an approved review (since 1.45.0)."""
+
+    model_config = ConfigDict(extra="ignore", from_attributes=True)
+
+    code: str = Field(..., description="Machine-readable tag code, set owned by inventory")
+    label: str = Field(..., description="Chip text, RU")
+    label_kk: str | None = Field(default=None, description="Chip text, KK; null — show the RU one")
+
+
+class ReviewTagOption(BaseModel):
+    """A tag the review form offers as a chip with an icon (since 1.45.0)."""
+
+    model_config = ConfigDict(extra="ignore", from_attributes=True)
+
+    code: str = Field(..., description="Code to send back in tags")
+    label: str = Field(..., description="Chip text, RU")
+    label_kk: str | None = Field(default=None, description="Chip text, KK; null — show the RU one")
+    icon: str | None = Field(default=None, description="Icon key, the storefront draws it; null — no icon")
+    polarity: Literal["positive", "negative"] = Field(..., description="positive — 4-5 stars, negative — 1-3 stars")
+    target: Literal["store", "product"] = Field(..., description="Which block of the form offers the tag")
 
 
 class ReviewPhoto(BaseModel):
@@ -39,7 +72,9 @@ class MasterReviewRecord(BaseModel):
     author_name: str = Field(
         ..., min_length=1, max_length=40, description="Customer first name only, no surname, phone or order data"
     )
-    text: str = Field(..., max_length=2000, description="Review text as the customer wrote it, up to 2000 characters")
+    text: str = Field(
+        ..., max_length=2000, description="Review text as the customer wrote it, up to 2000 characters; empty — stars and tags only"
+    )
     pros: str | None = Field(default=None, description="Advantages; null — the customer left it empty")
     cons: str | None = Field(default=None, description="Disadvantages; null — the customer left it empty")
     created_at: datetime = Field(..., description="UTC moment the customer submitted the review")
@@ -51,6 +86,9 @@ class MasterReviewRecord(BaseModel):
     lang: ReviewLang | None = Field(default=None, description="ru | kk; null — not detected")
     photos: list[ReviewPhoto] = Field(
         default_factory=list, description="Customer photos in display order; empty when none (since 1.45.0)"
+    )
+    tags: list[ReviewTag] = Field(
+        default_factory=list, description="One-tap tags the customer chose; empty when none (since 1.45.0)"
     )
 
 
@@ -117,7 +155,8 @@ class MasterStoreReviewRecord(BaseModel):
 
     id: int = Field(..., description="Store review id in PIM")
     rating: int = Field(..., ge=1, le=5, description="Stars, 1-5")
-    text: str | None = Field(default=None, max_length=2000, description="Review text; null — stars only")
+    text: str | None = Field(default=None, max_length=2000, description="Review text; null — no text")
+    tags: list[ReviewTag] = Field(default_factory=list, description="One-tap tags the customer chose")
     author_name: str | None = Field(
         default=None,
         min_length=1,
@@ -157,7 +196,11 @@ class ReviewInviteProduct(BaseModel):
 
 
 class ReviewInvite(BaseModel):
-    """What the form behind a personal review link needs (since 1.45.0). No phone, order id or token."""
+    """What the form behind a personal review link needs (since 1.45.0). No phone, order id or token.
+
+    Under the stars the storefront shows the tag_options of the block's target: positive ones for 4-5 stars,
+    negative ones for 1-3 stars.
+    """
 
     model_config = ConfigDict(extra="ignore", from_attributes=True)
 
@@ -170,6 +213,9 @@ class ReviewInvite(BaseModel):
     )
     store_review_expected: bool = Field(default=False, description="The form asks for a store review")
     submitted: bool = Field(default=False, description="The form of this link has already been sent")
+    tag_options: list[ReviewTagOption] = Field(
+        default_factory=list, description="One-tap tags to offer, in display order; empty — no chips"
+    )
 
 
 class ReviewSubmissionStore(BaseModel):
@@ -179,6 +225,7 @@ class ReviewSubmissionStore(BaseModel):
 
     rating: int = Field(..., ge=1, le=5, description="Stars, 1-5")
     text: str | None = Field(default=None, max_length=2000, description="What the customer liked or not")
+    tags: ReviewTagCodes = Field(default_factory=list, description="ReviewTagOption.code chosen for the store")
 
 
 class ReviewSubmissionProduct(BaseModel):
@@ -192,6 +239,7 @@ class ReviewSubmissionProduct(BaseModel):
     product_id: int = Field(..., description="One of ReviewInvite.product_ids")
     rating: int = Field(..., ge=1, le=5, description="Stars, 1-5")
     text: str | None = Field(default=None, max_length=2000, description="Review of this product")
+    tags: ReviewTagCodes = Field(default_factory=list, description="ReviewTagOption.code chosen for this product")
     photo_ids: list[int] = Field(
         default_factory=list, max_length=5, description="ReviewPhotoUpload.id of the uploaded photos, at most 5"
     )

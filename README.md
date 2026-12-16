@@ -30,6 +30,7 @@ pip install "git+ssh://git@github.com/almas-istybaev/pim-contracts.git@v1.15.0"
 - `ReviewInvite`: `product_id?` (приглашение на один товар), `product_ids: list[int] = []` (max 3), `products: list[ReviewInviteProduct] = []` (`id`, `name`, `name_kk?`, `slug?`, `photo_url?`), `store_review_expected = False`, `submitted = False`.
 - `ReviewSubmission`: `store_review: ReviewSubmissionStore` (`rating`, `text?`), `product_reviews: list[ReviewSubmissionProduct] = []` (max 3; `product_id`, `rating`, `text?`, `photo_ids: list[int] = []` max 5; блок без звёзд не отправляется), `author_name?`, `photo_consent = False`, `lang?`.
 - `ReviewPhotoUpload`: `id`, `url` — ответ загрузки фото.
+- Метки в один тап: `ReviewTagOption` (`code`, `label`, `label_kk?`, `icon?` — ключ иконки, рисует витрина, `polarity` = `positive` | `negative`, `target` = `store` | `product`); `ReviewInvite.tag_options = []` (4–5★ — positive, 1–3★ — negative); `ReviewSubmissionStore.tags` и `ReviewSubmissionProduct.tags: list[str] = []` (коды, max 8, без дублей); `ReviewTag` (`code`, `label`, `label_kk?`) в `MasterStoreReviewRecord.tags` и `MasterReviewRecord.tags = []`. Отзыв без текста валиден (у товарного `MasterReviewRecord.text` — пустая строка). Набор меток ведёт inventory.
 - Новые схемы входят в `schemas/storefront.schema.json`.
 
 ### 1.44.0

@@ -171,3 +171,46 @@ def test_author_name_is_optional_in_order_review():
     assert ReviewSubmission.model_validate({"store_review": {"rating": 5}}).author_name is None
     nameless = {k: v for k, v in STORE.items() if k != "author_name"}
     assert MasterStoreReviewRecord.model_validate(nameless).author_name is None
+
+
+# --- 1.45.0: one-tap tags ---
+from pim_contracts import ReviewTag, ReviewTagOption  # noqa: E402
+
+TAG = {"code": "fast_delivery", "label": "Быстрая доставка"}
+
+
+def test_tag_option():
+    o = ReviewTagOption.model_validate({**TAG, "polarity": "positive", "target": "store"})
+    assert o.label_kk is None and o.icon is None
+    assert ReviewInvite.model_validate({"tag_options": [o.model_dump()]}).tag_options == [o]
+    for bad in ({"polarity": "neutral", "target": "store"}, {"polarity": "positive", "target": "order"}):
+        with pytest.raises(ValidationError):
+            ReviewTagOption.model_validate({**TAG, **bad})
+
+
+def test_old_payloads_have_empty_tags():
+    assert MasterReviewRecord.model_validate(MINIMAL).tags == []
+    assert MasterStoreReviewRecord.model_validate(STORE).tags == []
+    assert ReviewInvite.model_validate({"product_id": 42}).tag_options == []
+    s = ReviewSubmission.model_validate(
+        {"store_review": {"rating": 5}, "product_reviews": [{"product_id": 42, "rating": 5}]})
+    assert s.store_review.tags == [] and s.product_reviews[0].tags == []
+
+
+def test_tags_without_text_are_valid():
+    s = ReviewSubmission.model_validate({
+        "store_review": {"rating": 5, "tags": ["a"]},
+        "product_reviews": [{"product_id": 42, "rating": 2, "tags": ["b"]}],
+    })
+    assert s.store_review.text is None and s.product_reviews[0].text is None
+    assert MasterStoreReviewRecord.model_validate({**STORE, "tags": [TAG]}).tags == [ReviewTag(**TAG)]
+    r = MasterReviewRecord.model_validate({**MINIMAL, "text": "", "tags": [TAG]})
+    assert MasterReviewRecord.model_validate(r.model_dump(mode="json")) == r
+
+
+@pytest.mark.parametrize("tags", [["a", "a"], [str(i) for i in range(9)]])
+def test_tag_codes_limits(tags):
+    for bad in ({"store_review": {"rating": 5, "tags": tags}},
+                {"store_review": {"rating": 5}, "product_reviews": [{"product_id": 1, "rating": 5, "tags": tags}]}):
+        with pytest.raises(ValidationError):
+            ReviewSubmission.model_validate(bad)

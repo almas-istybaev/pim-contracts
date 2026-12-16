@@ -66,6 +66,8 @@ from pim_contracts.records.review import (
     ReviewSubmission,
     ReviewSubmissionProduct,
     ReviewSubmissionStore,
+    ReviewTag,
+    ReviewTagOption,
 )
 from pim_contracts.records.search import (
     SearchHit,
@@ -136,6 +138,8 @@ __all__ = [
     "ReviewSubmission",
     "ReviewSubmissionProduct",
     "ReviewSubmissionStore",
+    "ReviewTag",
+    "ReviewTagOption",
     "RoomDimension",
     "RoomFinish",
     "RoomKind",

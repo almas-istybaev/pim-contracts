@@ -153,6 +153,7 @@ def test_submission_requires_only_store_stars_and_name():
     assert ReviewSubmission.model_validate({**base, "product_reviews": [product]}).product_reviews[0].photo_ids == []
     for bad in (
         {"author_name": "Айгерим"},
+        {**base, "author_name": ""},
         {**base, "store_review": {"text": "без оценки"}},
         {**base, "product_reviews": [product] * 4},
         {**base, "product_reviews": [{"product_id": 42}]},
@@ -164,3 +165,9 @@ def test_submission_requires_only_store_stars_and_name():
 
 def test_photo_upload():
     assert ReviewPhotoUpload.model_validate({"id": 7, "url": "https://cdn.example/a.webp"}).id == 7
+
+
+def test_author_name_is_optional_in_order_review():
+    assert ReviewSubmission.model_validate({"store_review": {"rating": 5}}).author_name is None
+    nameless = {k: v for k, v in STORE.items() if k != "author_name"}
+    assert MasterStoreReviewRecord.model_validate(nameless).author_name is None

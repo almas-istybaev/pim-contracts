@@ -2962,11 +2962,19 @@
       "description": "One approved review of the shop itself, not of a product (since 1.45.0).\n\nShown on /otzyvy only, never in Review / AggregateRating JSON-LD.",
       "properties": {
         "author_name": {
-          "description": "Customer first name only, no surname, phone or order data",
-          "maxLength": 40,
-          "minLength": 1,
-          "title": "Author Name",
-          "type": "string"
+          "anyOf": [
+            {
+              "maxLength": 40,
+              "minLength": 1,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Customer first name only, no surname, phone or order data; null — show the review without a name",
+          "title": "Author Name"
         },
         "created_at": {
           "description": "UTC moment the customer submitted the review",
@@ -3048,7 +3056,6 @@
       "required": [
         "id",
         "rating",
-        "author_name",
         "created_at"
       ],
       "title": "MasterStoreReviewRecord",
@@ -3516,11 +3523,19 @@
       "description": "Body of an order review form submission (since 1.45.0).",
       "properties": {
         "author_name": {
-          "description": "Customer first name only",
-          "maxLength": 40,
-          "minLength": 1,
-          "title": "Author Name",
-          "type": "string"
+          "anyOf": [
+            {
+              "maxLength": 40,
+              "minLength": 1,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Customer first name only; null — left empty",
+          "title": "Author Name"
         },
         "lang": {
           "anyOf": [
@@ -3556,18 +3571,17 @@
         },
         "store_review": {
           "$ref": "#/$defs/ReviewSubmissionStore",
-          "description": "Store review; only the stars are required"
+          "description": "Store review; its stars are the only thing the customer must fill in"
         }
       },
       "required": [
-        "store_review",
-        "author_name"
+        "store_review"
       ],
       "title": "ReviewSubmission",
       "type": "object"
     },
     "ReviewSubmissionProduct": {
-      "description": "One product of an order review form; its text belongs to this product only (since 1.45.0).",
+      "description": "One product of an order review form; its text belongs to this product only (since 1.45.0).\n\nThe whole block is optional: without stars the storefront does not send it, so rating is required.",
       "properties": {
         "photo_ids": {
           "description": "ReviewPhotoUpload.id of the uploaded photos, at most 5",

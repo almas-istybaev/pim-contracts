@@ -118,8 +118,11 @@ class MasterStoreReviewRecord(BaseModel):
     id: int = Field(..., description="Store review id in PIM")
     rating: int = Field(..., ge=1, le=5, description="Stars, 1-5")
     text: str | None = Field(default=None, max_length=2000, description="Review text; null — stars only")
-    author_name: str = Field(
-        ..., min_length=1, max_length=40, description="Customer first name only, no surname, phone or order data"
+    author_name: str | None = Field(
+        default=None,
+        min_length=1,
+        max_length=40,
+        description="Customer first name only, no surname, phone or order data; null — show the review without a name",
     )
     created_at: datetime = Field(..., description="UTC moment the customer submitted the review")
     reply_text: str | None = Field(default=None, description="Store reply; null — no reply yet")
@@ -179,7 +182,10 @@ class ReviewSubmissionStore(BaseModel):
 
 
 class ReviewSubmissionProduct(BaseModel):
-    """One product of an order review form; its text belongs to this product only (since 1.45.0)."""
+    """One product of an order review form; its text belongs to this product only (since 1.45.0).
+
+    The whole block is optional: without stars the storefront does not send it, so rating is required.
+    """
 
     model_config = ConfigDict(extra="ignore", from_attributes=True)
 
@@ -196,11 +202,13 @@ class ReviewSubmission(BaseModel):
 
     model_config = ConfigDict(extra="ignore", from_attributes=True)
 
-    store_review: ReviewSubmissionStore = Field(..., description="Store review; only the stars are required")
+    store_review: ReviewSubmissionStore = Field(..., description="Store review; its stars are the only thing the customer must fill in")
     product_reviews: list[ReviewSubmissionProduct] = Field(
         default_factory=list, max_length=3, description="Reviews of the products the customer chose to rate"
     )
-    author_name: str = Field(..., min_length=1, max_length=40, description="Customer first name only")
+    author_name: str | None = Field(
+        default=None, min_length=1, max_length=40, description="Customer first name only; null — left empty"
+    )
     photo_consent: bool = Field(
         default=False, description="The customer allows showing the photos in the shop's social media"
     )

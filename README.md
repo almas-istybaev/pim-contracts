@@ -23,6 +23,15 @@ pip install "git+ssh://git@github.com/almas-istybaev/pim-contracts.git@v1.15.0"
 
 История 1.5–1.11 — в сообщениях тегов (`git tag -n1`).
 
+### 1.45.0
+Отзыв на весь заказ: магазин + до 3 товаров с фото; всё новое опционально или отдельные сущности, payload 1.44.0 валиден:
+- `ReviewPhoto` (`url`, `width?`, `height?`, `alt?`); `MasterReviewRecord.photos: list[ReviewPhoto] = []` (наследует и `MasterReviewFeedItem`).
+- `MasterStoreReviewRecord`: `id`, `rating` 1–5, `text?` (до 2000), `author_name`, `created_at`, `reply_text?`, `reply_at?`, `lang?`. Без JSON-LD. Лента `MasterStoreReviewFeedPage`: `items`, `total`, `page`, `per_page`, `summary: MasterReviewFeedSummary` (только по магазинным), новые сверху по `created_at`.
+- `ReviewInvite`: `product_id?` (приглашение на один товар), `product_ids: list[int] = []` (max 3), `products: list[ReviewInviteProduct] = []` (`id`, `name`, `name_kk?`, `slug?`, `photo_url?`), `store_review_expected = False`, `submitted = False`.
+- `ReviewSubmission`: `store_review: ReviewSubmissionStore` (`rating`, `text?`), `product_reviews: list[ReviewSubmissionProduct] = []` (max 3; `product_id`, `rating`, `text?`, `photo_ids: list[int] = []` max 5), `author_name`, `photo_consent = False`, `lang?`.
+- `ReviewPhotoUpload`: `id`, `url` — ответ загрузки фото.
+- Новые схемы входят в `schemas/storefront.schema.json`.
+
 ### 1.44.0
 Общее описание группы вариантов для фидов с одной карточкой на модель (RFC satu 001); payload 1.43.0 валиден:
 - `MasterVariantGroup.description`, `.description_kk: str | None`: описание модели без значений осей `axes`; KK пишется сразу по-казахски. `null` — текст не готов или обнулён PIM после смены состава или осей; потребитель тогда берёт описание самого товара.

@@ -104,3 +104,63 @@ def test_reject_reason():
         ReviewRejectReason.model_validate({"field": "text", "code": "nope"})
     with pytest.raises(ValidationError):
         ReviewRejectReason.model_validate({"field": "text"})
+
+
+# --- 1.45.0: order review (store + products with photos) ---
+from pim_contracts import (  # noqa: E402
+    MasterStoreReviewFeedPage,
+    MasterStoreReviewRecord,
+    ReviewInvite,
+    ReviewPhotoUpload,
+    ReviewSubmission,
+)
+
+STORE = {"id": 1, "rating": 4, "author_name": "Ерлан", "created_at": "2026-12-16T08:00:00Z"}
+
+
+def test_photos_default_empty_and_roundtrip():
+    assert MasterReviewRecord.model_validate(MINIMAL).photos == []
+    photo = {"url": "https://cdn.example/a.webp"}
+    item = MasterReviewFeedItem.model_validate({**FEED_ITEM, "photos": [photo]})
+    assert item.photos[0].width is None and item.photos[0].alt is None
+    assert MasterReviewFeedItem.model_validate(item.model_dump(mode="json")) == item
+
+
+def test_store_review_stars_only_and_feed():
+    r = MasterStoreReviewRecord.model_validate(STORE)
+    assert r.text is None and r.reply_text is None and r.reply_at is None and r.lang is None
+    page = MasterStoreReviewFeedPage.model_validate(
+        {"items": [STORE], "total": 1, "page": 1, "per_page": 20, "summary": {"review_count": 1}})
+    assert MasterStoreReviewFeedPage.model_validate(page.model_dump(mode="json")) == page
+    with pytest.raises(ValidationError):
+        MasterStoreReviewRecord.model_validate({**STORE, "rating": 6})
+
+
+def test_invite_defaults_and_limits():
+    old = ReviewInvite.model_validate({"product_id": 42})
+    assert old.product_ids == [] and old.products == []
+    assert old.store_review_expected is False and old.submitted is False
+    assert ReviewInvite.model_validate({"product_ids": [1, 2, 3]})
+    with pytest.raises(ValidationError):
+        ReviewInvite.model_validate({"product_ids": [1, 2, 3, 4]})
+
+
+def test_submission_requires_only_store_stars_and_name():
+    base = {"store_review": {"rating": 5}, "author_name": "Айгерим"}
+    s = ReviewSubmission.model_validate(base)
+    assert s.product_reviews == [] and s.photo_consent is False and s.store_review.text is None
+    product = {"product_id": 42, "rating": 3}
+    assert ReviewSubmission.model_validate({**base, "product_reviews": [product]}).product_reviews[0].photo_ids == []
+    for bad in (
+        {"author_name": "Айгерим"},
+        {**base, "store_review": {"text": "без оценки"}},
+        {**base, "product_reviews": [product] * 4},
+        {**base, "product_reviews": [{"product_id": 42}]},
+        {**base, "product_reviews": [{**product, "photo_ids": list(range(6))}]},
+    ):
+        with pytest.raises(ValidationError):
+            ReviewSubmission.model_validate(bad)
+
+
+def test_photo_upload():
+    assert ReviewPhotoUpload.model_validate({"id": 7, "url": "https://cdn.example/a.webp"}).id == 7

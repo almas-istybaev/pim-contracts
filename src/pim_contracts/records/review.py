@@ -1,6 +1,8 @@
 """
 Customer review DTO — santeh24's own reviews (since 1.41.0).
 
+Since 1.45.0 one link covers a whole order: a store review plus up to 3 product reviews with photos.
+
 After delivery the manager sends the customer a personal link to a form; the review is moderated in the
 PIM admin and inventory serves only approved ones. The storefront renders them, the rating and the
 Review / AggregateRating JSON-LD. Personal data never gets here: no phone, no order id, author_name is
@@ -13,6 +15,17 @@ from pydantic import BaseModel, ConfigDict, Field
 
 ReviewLang = Literal["ru", "kk"]
 """Language the customer wrote the review in. New values are a minor bump."""
+
+
+class ReviewPhoto(BaseModel):
+    """A customer photo attached to an approved review (since 1.45.0)."""
+
+    model_config = ConfigDict(extra="ignore", from_attributes=True)
+
+    url: str = Field(..., description="Photo on the PIM CDN")
+    width: int | None = Field(default=None, ge=1, description="Width in px; null — unknown")
+    height: int | None = Field(default=None, ge=1, description="Height in px; null — unknown")
+    alt: str | None = Field(default=None, description="Alt text; null — the storefront writes its own")
 
 
 class MasterReviewRecord(BaseModel):
@@ -36,6 +49,9 @@ class MasterReviewRecord(BaseModel):
     reply_text: str | None = Field(default=None, description="Store reply; null — no reply yet")
     reply_at: datetime | None = Field(default=None, description="UTC moment of the store reply; null — no reply")
     lang: ReviewLang | None = Field(default=None, description="ru | kk; null — not detected")
+    photos: list[ReviewPhoto] = Field(
+        default_factory=list, description="Customer photos in display order; empty when none (since 1.45.0)"
+    )
 
 
 class MasterReviewFeedItem(MasterReviewRecord):
@@ -89,3 +105,112 @@ class ReviewRejectReason(BaseModel):
         default=None, description="Form field the reason belongs to (text, rating, pros, cons, author_name); null — the whole submission, e.g. link_invalid"
     )
     code: ReviewRejectCode = Field(..., description="Machine-readable reason")
+
+
+class MasterStoreReviewRecord(BaseModel):
+    """One approved review of the shop itself, not of a product (since 1.45.0).
+
+    Shown on /otzyvy only, never in Review / AggregateRating JSON-LD.
+    """
+
+    model_config = ConfigDict(extra="ignore", from_attributes=True)
+
+    id: int = Field(..., description="Store review id in PIM")
+    rating: int = Field(..., ge=1, le=5, description="Stars, 1-5")
+    text: str | None = Field(default=None, max_length=2000, description="Review text; null — stars only")
+    author_name: str = Field(
+        ..., min_length=1, max_length=40, description="Customer first name only, no surname, phone or order data"
+    )
+    created_at: datetime = Field(..., description="UTC moment the customer submitted the review")
+    reply_text: str | None = Field(default=None, description="Store reply; null — no reply yet")
+    reply_at: datetime | None = Field(default=None, description="UTC moment of the store reply; null — no reply")
+    lang: ReviewLang | None = Field(default=None, description="ru | kk; null — not detected")
+
+
+class MasterStoreReviewFeedPage(BaseModel):
+    """One page of the store review feed, newest first by created_at (since 1.45.0)."""
+
+    model_config = ConfigDict(extra="ignore", from_attributes=True)
+
+    items: list[MasterStoreReviewRecord] = Field(default_factory=list, description="Reviews of this page, newest first")
+    total: int = Field(..., ge=0, description="Number of reviews matching the filter, across all pages")
+    page: int = Field(..., ge=1, description="Page number, from 1")
+    per_page: int = Field(..., ge=1, description="Page size")
+    summary: MasterReviewFeedSummary = Field(
+        ..., description="Totals over all published store reviews only, product reviews not counted"
+    )
+
+
+class ReviewInviteProduct(BaseModel):
+    """A product of the order as the review form shows it (since 1.45.0)."""
+
+    model_config = ConfigDict(extra="ignore", from_attributes=True)
+
+    id: int = Field(..., description="MasterProductRecord.id")
+    name: str = Field(..., description="Product title, RU")
+    name_kk: str | None = Field(default=None, description="Product title, KK; null — show the RU one")
+    slug: str | None = Field(default=None, description="Product URL slug; null — no link can be built")
+    photo_url: str | None = Field(default=None, description="Main product photo on the CDN; null — no photo")
+
+
+class ReviewInvite(BaseModel):
+    """What the form behind a personal review link needs (since 1.45.0). No phone, order id or token."""
+
+    model_config = ConfigDict(extra="ignore", from_attributes=True)
+
+    product_id: int | None = Field(default=None, description="The only product of a single-product invite")
+    product_ids: list[int] = Field(
+        default_factory=list, max_length=3, description="Products of an order invite, at most 3"
+    )
+    products: list[ReviewInviteProduct] = Field(
+        default_factory=list, max_length=3, description="Product cards for the form, in display order"
+    )
+    store_review_expected: bool = Field(default=False, description="The form asks for a store review")
+    submitted: bool = Field(default=False, description="The form of this link has already been sent")
+
+
+class ReviewSubmissionStore(BaseModel):
+    """Store part of an order review form (since 1.45.0)."""
+
+    model_config = ConfigDict(extra="ignore", from_attributes=True)
+
+    rating: int = Field(..., ge=1, le=5, description="Stars, 1-5")
+    text: str | None = Field(default=None, max_length=2000, description="What the customer liked or not")
+
+
+class ReviewSubmissionProduct(BaseModel):
+    """One product of an order review form; its text belongs to this product only (since 1.45.0)."""
+
+    model_config = ConfigDict(extra="ignore", from_attributes=True)
+
+    product_id: int = Field(..., description="One of ReviewInvite.product_ids")
+    rating: int = Field(..., ge=1, le=5, description="Stars, 1-5")
+    text: str | None = Field(default=None, max_length=2000, description="Review of this product")
+    photo_ids: list[int] = Field(
+        default_factory=list, max_length=5, description="ReviewPhotoUpload.id of the uploaded photos, at most 5"
+    )
+
+
+class ReviewSubmission(BaseModel):
+    """Body of an order review form submission (since 1.45.0)."""
+
+    model_config = ConfigDict(extra="ignore", from_attributes=True)
+
+    store_review: ReviewSubmissionStore = Field(..., description="Store review; only the stars are required")
+    product_reviews: list[ReviewSubmissionProduct] = Field(
+        default_factory=list, max_length=3, description="Reviews of the products the customer chose to rate"
+    )
+    author_name: str = Field(..., min_length=1, max_length=40, description="Customer first name only")
+    photo_consent: bool = Field(
+        default=False, description="The customer allows showing the photos in the shop's social media"
+    )
+    lang: ReviewLang | None = Field(default=None, description="ru | kk — form language")
+
+
+class ReviewPhotoUpload(BaseModel):
+    """Answer to a photo upload from the review form (since 1.45.0)."""
+
+    model_config = ConfigDict(extra="ignore", from_attributes=True)
+
+    id: int = Field(..., description="Photo id to send back in ReviewSubmissionProduct.photo_ids")
+    url: str = Field(..., description="Uploaded photo URL for the preview")

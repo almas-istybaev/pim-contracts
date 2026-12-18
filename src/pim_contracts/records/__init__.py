@@ -16,6 +16,15 @@ from pim_contracts.records.bundle import (
     MasterBundleSetRecord,
     MasterBundleSetTranslation,
 )
+from pim_contracts.records.exchange import (
+    AssortmentLinkRecord,
+    AssortmentLinkStatus,
+    MediaKind,
+    MediaUploadStatus,
+    ProductEconomicsRecord,
+    ProductMediaUploadResult,
+    SalesByAssortmentRecord,
+)
 from pim_contracts.records.partner import PartnerOfferRecord, PartnerProductRecord
 from pim_contracts.records.product import (
     AttributeGroup,
@@ -84,6 +93,8 @@ from pim_contracts.records.summary import (
 
 __all__ = [
     "ArticleStatus",
+    "AssortmentLinkRecord",
+    "AssortmentLinkStatus",
     "AttributeGroup",
     "AttributeSection",
     "BundleRole",
@@ -124,8 +135,12 @@ __all__ = [
     "MasterVariantAxis",
     "MasterVariantGroup",
     "MasterVariantMember",
+    "MediaKind",
+    "MediaUploadStatus",
     "PartnerOfferRecord",
     "PartnerProductRecord",
+    "ProductEconomicsRecord",
+    "ProductMediaUploadResult",
     "ProductVideo",
     "RelationType",
     "ReviewInvite",
@@ -144,6 +159,7 @@ __all__ = [
     "RoomFinish",
     "RoomKind",
     "RoomRole",
+    "SalesByAssortmentRecord",
     "SearchHit",
     "SearchMatch",
     "SearchMode",

@@ -666,6 +666,15 @@ class MasterProductRecord(BaseModel):
             "(it stays in the set list). Sizes inside are for drawing scale only, never characteristics"
         ),
     )
+    popularity_rank: int | None = Field(
+        default=None,
+        ge=1,
+        description=(
+            "Place of the product inside its own category by retail shipments over the last 90 days, "
+            "1 = bought most often; null — no sales or too little data (since 1.46.0). "
+            "The storefront gets only the rank, never the quantities or the revenue behind it"
+        ),
+    )
 
 
 class MasterCategoryFaqItem(BaseModel):

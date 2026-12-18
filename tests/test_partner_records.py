@@ -14,7 +14,7 @@ from pim_contracts import (
 RETAIL_FIELDS = {
     "price", "price_updated_at", "cost_price", "stock", "stock_quantity", "promo", "bundle", "sort_rank",
     "variant_group", "brand_slug", "size_label", "questions", "content_updated_at", "out_of_stock_since",
-    "in_stock_since", "listed_at", "search_keywords", "rating_value", "review_count", "room",
+    "in_stock_since", "listed_at", "search_keywords", "rating_value", "review_count", "room", "popularity_rank",
 }
 
 
@@ -39,7 +39,7 @@ def test_master_product_field_order_unchanged():
         "photos", "videos", "translations", "related", "promo", "bundle", "sort_rank",
         "variant_group", "brand_slug", "size_label", "questions", "content_updated_at",
         "out_of_stock_since", "in_stock_since", "listed_at", "search_keywords",
-        "rating_value", "review_count", "room",
+        "rating_value", "review_count", "room", "popularity_rank",
     ]
 
 

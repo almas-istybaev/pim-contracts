@@ -1922,6 +1922,20 @@
           "title": "Photos",
           "type": "array"
         },
+        "popularity_rank": {
+          "anyOf": [
+            {
+              "minimum": 1,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Place of the product inside its own category by retail shipments over the last 90 days, 1 = bought most often; null — no sales or too little data (since 1.46.0). The storefront gets only the rank, never the quantities or the revenue behind it",
+          "title": "Popularity Rank"
+        },
         "previous_slugs": {
           "description": "Former slugs of this product; storefront answers them with 301 to the current slug (since 1.5.0)",
           "items": {
@@ -3943,5 +3957,5 @@
     }
   },
   "title": "pim-contracts storefront records",
-  "x-pim-contracts-version": "1.45.0"
+  "x-pim-contracts-version": "1.46.0"
 }

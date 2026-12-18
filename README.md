@@ -23,6 +23,14 @@ pip install "git+ssh://git@github.com/almas-istybaev/pim-contracts.git@v1.15.0"
 
 История 1.5–1.11 — в сообщениях тегов (`git tag -n1`).
 
+### 1.46.0
+Обмен продажами и экономикой между сервисами (спека `data-exchange-spec.md` §4, §7б, §7в); всё новое опционально или отдельные сущности, payload 1.45.0 валиден. Новые схемы — в `records/exchange.py`, в `schemas/storefront.schema.json` не входят (кроме `popularity_rank`):
+- `MasterProductRecord.popularity_rank: int | None = None` (≥1) — место в своей категории по розничным отгрузкам за 90 дней, 1 = чаще всех; `null` — продаж нет или данных мало. На витрину только ранг, не количества. `cost_price` не добавлялся.
+- `SalesByAssortmentRecord` (finance → inventory): `assortment_id`, `code?`, `article?`, `pim_product_id?`, `name`, `period_days` (30/90/365), `period_from` (не раньше 2026-09-01), `orders`, `customers`, `qty` (нетто после возвратов), `revenue`, `cogs`, `gross_profit`, `retail_only`.
+- `AssortmentLinkRecord` (inventory → finance): `assortment_id`, `article?`, `status` (`matched` | `unknown_id` | `no_article`), `pim_product_id?`, `slug?`, `category_id?`, `category_name?`, `brand?`, `supplier?`. Матчит только inventory.
+- `ProductEconomicsRecord` (inventory → olx/finance, **закрытый**): `product_id`, `slug?`, `title`, `price`, `supplier_price?`, `markup_pct?`, `margin_kzt?`, `orders_90d?`, `qty_90d?`, `gross_profit_90d?`, `gross_profit_365d?`, `in_stock`, `public`. Никогда в публичные API и фиды.
+- `ProductMediaUploadResult` (inventory → instagram): `product_id`, `media_id?`, `kind` (`photo` | `video`), `status` (`pending_review` | `processing` | `rejected`), `error?`.
+
 ### 1.45.0
 Отзыв на заказ: до 3 товаров с фото (магазинный отзыв — по желанию контракта, форма спрашивает только про товары); всё новое опционально или отдельные сущности, payload 1.44.0 валиден:
 - `ReviewPhoto` (`url`, `width?`, `height?`, `alt?`); `MasterReviewRecord.photos: list[ReviewPhoto] = []` (наследует и `MasterReviewFeedItem`).
